@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAILY PLANNER — AETHER Schedule & Smart Planner</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Component Placeholder (Rendered from js/header.js) -->
+    <div id="header-placeholder"></div>
+
+    <!-- Navigation Bar Component Placeholder (Rendered from js/navbar.js) -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- ====================================================================
+         MAIN CONTENT: DAILY PLANNER & TIMELINE
+         ==================================================================== -->
+    <main class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <span class="page-badge">🗺️ CHRONICLER'S GUILD</span>
+            <h2 class="page-title">TODAY'S ADVENTURE</h2>
+            <p class="page-description">Organize your daily timeline. Use manual entries or let the rule-based Smart Planner organize your tasks into an optimized schedule.</p>
+        </div>
+
+        <!-- Add Activity Form -->
+        <section class="form-panel">
+            <h3 class="form-title"><span>✍️</span> Log New Daily Activity</h3>
+            
+            <form id="activity-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="act-name">Activity Name</label>
+                        <input type="text" id="act-name" class="form-control" placeholder="e.g. Java Assignment" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="act-start">Start Time</label>
+                        <input type="time" id="act-start" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="act-end">End Time</label>
+                        <input type="time" id="act-end" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="act-category">Category</label>
+                        <select id="act-category" class="form-control">
+                            <option value="Study">📚 Study Session</option>
+                            <option value="Quest">⚔️ Quest / Assignment</option>
+                            <option value="Project">💻 Project Work</option>
+                            <option value="Break">☕ Coffee / Rest Break</option>
+                            <option value="Routine">☀️ Morning / Daily Routine</option>
+                            <option value="Free Time">🌿 Free Time & Gaming</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <span>➕</span> ADD TO TIMELINE
+                </button>
+            </form>
+        </section>
+
+        <!-- Timeline Top Controls -->
+        <div class="planner-top-actions">
+            <div>
+                <h3 class="section-title" style="font-size: 1.4rem;">CHRONOLOGICAL TIMELINE</h3>
+                <p class="section-subtitle">Activities automatically sort from earliest to latest.</p>
+            </div>
+
+            <!-- Smart Planner Action Button -->
+            <button class="btn-smart-plan" id="btn-smart-generate">
+                <span>✨</span> GENERATE SMART PLAN
+            </button>
+        </div>
+
+        <!-- Vertical Timeline Container -->
+        <div id="timeline-list" class="timeline-container">
+            <!-- Timeline items rendered dynamically by planner.js -->
+        </div>
+
+        <!-- Smart Planner Algorithm Rules Panel -->
+        <div class="algorithm-box">
+            <h4 class="algorithm-title"><span>⚡</span> How the Smart Planner Algorithm Works</h4>
+            <ul class="algorithm-list">
+                <li><strong>Rule 1 — Priority Weighting:</strong> High-priority focus quests are scheduled during peak morning hours (09:00 - 11:00).</li>
+                <li><strong>Rule 2 — Deadline Proximity:</strong> Items with imminent deadlines are placed ahead in the scheduling queue.</li>
+                <li><strong>Rule 3 — Recovery & Balance:</strong> A structured rest break (Coffee / Rest) is inserted between intense work blocks to avoid burnout.</li>
+                <li><strong>Rule 4 — Chronological Sorting:</strong> All daily events are automatically sorted by start time from morning to evening.</li>
+            </ul>
+        </div>
+    </main>
+
+    <!-- Footer Component Placeholder (Rendered from js/footer.js) -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="aether-toast">
+        <span class="toast-icon">📅</span>
+        <div>
+            <h4 class="toast-title" id="toast-title">Planner Update</h4>
+            <p class="toast-desc" id="toast-desc">Timeline refreshed.</p>
+        </div>
+    </div>
+
+    <!-- Modular Component Scripts -->
+    <script src="js/header.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/footer.js"></script>
+    <!-- Page Specific JavaScript -->
+    <script src="js/planner.js"></script>
+</body>
+</html>

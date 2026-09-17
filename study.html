@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STUDY SANCTUARY — AETHER Focus Library</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Component Placeholder (Rendered from js/header.js) -->
+    <div id="header-placeholder"></div>
+
+    <!-- Navigation Bar Component Placeholder (Rendered from js/navbar.js) -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- ====================================================================
+         MAIN CONTENT: STUDY SANCTUARY
+         ==================================================================== -->
+    <main class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <span class="page-badge">🛡️ ARCANE SHIELD CHAMBER</span>
+            <h2 class="page-title">STUDY SANCTUARY</h2>
+            <p class="page-description">Enter the shielded library where outside distractions are banished. Schedule your study sessions and gain +25 XP upon completion.</p>
+        </div>
+
+        <!-- Add Study Session Form -->
+        <section class="form-panel">
+            <h3 class="form-title"><span>📖</span> Schedule New Study Session</h3>
+            
+            <form id="study-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="study-subject">Subject</label>
+                        <input type="text" id="study-subject" class="form-control" placeholder="e.g. Java Programming" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="study-topic">Topic / Concept</label>
+                        <input type="text" id="study-topic" class="form-control" placeholder="e.g. Exception Handling & Try-Catch" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="study-time">Study Duration</label>
+                        <input type="text" id="study-time" class="form-control" placeholder="e.g. 1 hour / 09:00 - 10:00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="study-priority">Priority</label>
+                        <select id="study-priority" class="form-control">
+                            <option value="High">High Priority</option>
+                            <option value="Normal" selected>Normal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <span>✨</span> ADD STUDY SESSION
+                </button>
+            </form>
+        </section>
+
+        <!-- Two Column Layout: Sessions Timetable & Focus Pomodoro Timer -->
+        <div class="study-layout">
+            <!-- Left Column: Today's Study Plan -->
+            <section>
+                <div class="section-heading" style="text-align: left; margin-bottom: 16px;">
+                    <h3 class="section-title" style="font-size: 1.4rem;">TODAY'S STUDY PLAN</h3>
+                    <p class="section-subtitle">Complete your study revisions to empower your magical intellect (+25 XP each).</p>
+                </div>
+
+                <div id="study-list" class="study-list">
+                    <!-- Dynamic study sessions rendered by study.js -->
+                </div>
+            </section>
+
+            <!-- Right Column: Focus Timer Widget -->
+            <aside>
+                <div class="focus-timer-card">
+                    <span class="page-badge" style="margin-bottom: 8px;">⏳ FOCUS SHIELD</span>
+                    <h4 style="font-family: var(--font-heading); font-size: 1.25rem;">Pomodoro Focus Timer</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">Immerse yourself in 25 minutes of deep distraction-free study.</p>
+
+                    <div class="timer-display" id="timer-display">25:00</div>
+
+                    <div class="timer-controls">
+                        <button class="btn-timer" id="timer-start-btn">▶ START</button>
+                        <button class="btn-timer" id="timer-pause-btn">⏸ PAUSE</button>
+                        <button class="btn-timer" id="timer-reset-btn">↺ RESET</button>
+                    </div>
+
+                    <div style="margin-top: 18px; font-size: 0.78rem; color: var(--color-cyan);">
+                        ⚡ Shield active: Blocks real-world procrastination spells.
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Footer Component Placeholder (Rendered from js/footer.js) -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="aether-toast">
+        <span class="toast-icon">📚</span>
+        <div>
+            <h4 class="toast-title" id="toast-title">Study Notification</h4>
+            <p class="toast-desc" id="toast-desc">Study session recorded.</p>
+        </div>
+    </div>
+
+    <!-- Modular Component Scripts -->
+    <script src="js/header.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/footer.js"></script>
+    <!-- Page Specific JavaScript -->
+    <script src="js/study.js"></script>
+</body>
+</html>

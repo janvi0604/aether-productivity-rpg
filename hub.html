@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER HUB — Central Command Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Component Placeholder (Rendered from js/header.js) -->
+    <div id="header-placeholder"></div>
+
+    <!-- Navigation Bar Component Placeholder (Rendered from js/navbar.js) -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- ====================================================================
+         MAIN CONTENT: AETHER HUB DASHBOARD
+         ==================================================================== -->
+    <main class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <span class="page-badge">👑 FORTRESS HEADQUARTERS</span>
+            <h2 class="page-title">AETHER HUB</h2>
+            <p class="page-description">Welcome back, Hero. Review your realm's daily progress, player statistics, and upcoming quests before embarking.</p>
+        </div>
+
+        <!-- Dashboard Two-Column Cards Grid -->
+        <div class="hub-dashboard-grid">
+            <!-- Card 1: Today's Progress -->
+            <div class="hub-card">
+                <div class="hub-card-header">
+                    <h3 class="hub-card-title"><span>📊</span> Today's Progress</h3>
+                    <span class="priority-chip priority-normal">80% Achieved</span>
+                </div>
+
+                <div class="progress-showcase">
+                    <div class="progress-big-number">80%</div>
+                    <div class="progress-info">
+                        <h4>4 / 5 Quests Complete</h4>
+                        <p>Only 1 more quest remaining to complete your daily adventuring mandate!</p>
+                        <div class="xp-bar-bg" style="height: 10px; margin-top: 12px;">
+                            <div class="xp-bar-fill" style="width: 80%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Player Stats -->
+            <div class="hub-card">
+                <div class="hub-card-header">
+                    <h3 class="hub-card-title"><span>🛡️</span> Adventurer Stats</h3>
+                    <span class="stat-badge">Rank: Master Scholar</span>
+                </div>
+
+                <div class="player-stats-content">
+                    <div class="player-stat-row">
+                        <span class="stat-label"><span>⭐</span> Current Level</span>
+                        <span class="stat-value" style="color: var(--color-gold);">LEVEL 4</span>
+                    </div>
+
+                    <div class="player-stat-row">
+                        <span class="stat-label"><span>⚡</span> Experience Points</span>
+                        <span class="stat-value" style="color: var(--color-cyan);">80 / 100 XP</span>
+                    </div>
+
+                    <div class="player-stat-row">
+                        <span class="stat-label"><span>🪙</span> Gold Coins Pouch</span>
+                        <span class="stat-value" style="color: var(--color-gold);">240 COINS</span>
+                    </div>
+
+                    <div class="player-stat-row">
+                        <span class="stat-label"><span>🔥</span> Streak Record</span>
+                        <span class="stat-value" style="color: var(--color-orange);">5 Days Streak</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Upcoming Tasks -->
+            <div class="hub-card">
+                <div class="hub-card-header">
+                    <h3 class="hub-card-title"><span>⚔️</span> Upcoming Tasks</h3>
+                    <a href="quests.html" class="realm-card-tag">Go to Quests ➔</a>
+                </div>
+
+                <ul class="hub-task-list">
+                    <li class="hub-task-item">
+                        <span class="hub-task-name"><span>⚔️</span> Java Assignment</span>
+                        <span class="priority-chip priority-high">High Priority</span>
+                    </li>
+
+                    <li class="hub-task-item">
+                        <span class="hub-task-name"><span>📚</span> Mathematics Matrices</span>
+                        <span class="priority-chip priority-medium">Medium Priority</span>
+                    </li>
+
+                    <li class="hub-task-item">
+                        <span class="hub-task-name"><span>💻</span> Web Project Work</span>
+                        <span class="priority-chip priority-normal">Normal</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Card 4: Daily Wisdom / Creed -->
+            <div class="hub-card">
+                <div class="hub-card-header">
+                    <h3 class="hub-card-title"><span>📜</span> Guild Chronicle</h3>
+                    <span class="priority-chip priority-normal">Advice</span>
+                </div>
+
+                <p style="color: #cbd5e1; font-style: italic; line-height: 1.6; margin-bottom: 14px;">
+                    "Every master was once a beginner. Complete small daily quests to slay the grand dragon of procrastination."
+                </p>
+                <div style="font-size: 0.82rem; color: var(--color-cyan); font-weight: 600;">
+                    Tip: Visit the Study Sanctuary to use the Pomodoro Focus Timer for uninterrupted concentration!
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================
+             QUICK ACCESS CARDS
+             ================================================================ -->
+        <section class="realm-quick-access">
+            <div class="section-heading">
+                <h3 class="section-title">QUICK ACCESS PORTALS</h3>
+                <p class="section-subtitle">Instant transport to the specialized productivity districts of Aether.</p>
+            </div>
+
+            <div class="realm-grid">
+                <!-- Portal 1: Quests -->
+                <a href="quests.html" class="realm-card realm-quests">
+                    <div class="realm-card-icon">⚔️</div>
+                    <div class="realm-card-content">
+                        <h3>Quest Hall</h3>
+                        <p>Track your to-do items, earn gold coins, and gain level experience.</p>
+                        <span class="realm-card-tag">Open Quests ➔</span>
+                    </div>
+                </a>
+
+                <!-- Portal 2: Study -->
+                <a href="study.html" class="realm-card realm-study">
+                    <div class="realm-card-icon">📚</div>
+                    <div class="realm-card-content">
+                        <h3>Study Sanctuary</h3>
+                        <p>Subject planner and focused study timer with distraction shield.</p>
+                        <span class="realm-card-tag">Open Study ➔</span>
+                    </div>
+                </a>
+
+                <!-- Portal 3: Planner -->
+                <a href="planner.html" class="realm-card realm-planner">
+                    <div class="realm-card-icon">📅</div>
+                    <div class="realm-card-content">
+                        <h3>Daily Planner</h3>
+                        <p>Timeline adventure with intelligent smart scheduling algorithm.</p>
+                        <span class="realm-card-tag">Open Planner ➔</span>
+                    </div>
+                </a>
+
+                <!-- Portal 4: Shop -->
+                <a href="shop.html" class="realm-card realm-shop">
+                    <div class="realm-card-icon">🛒</div>
+                    <div class="realm-card-content">
+                        <h3>Reward Shop</h3>
+                        <p>Exchange earned coins for real-life gaming and leisure rewards.</p>
+                        <span class="realm-card-tag">Open Shop ➔</span>
+                    </div>
+                </a>
+
+                <!-- Portal 5: Achievements -->
+                <a href="achievements.html" class="realm-card realm-achievements">
+                    <div class="realm-card-icon">🏆</div>
+                    <div class="realm-card-content">
+                        <h3>Hall of Achievements</h3>
+                        <p>Review earned medals, level badges, and productivity milestones.</p>
+                        <span class="realm-card-tag">Open Hall ➔</span>
+                    </div>
+                </a>
+
+                <!-- Portal 6: World Map -->
+                <a href="index.html" class="realm-card realm-castle">
+                    <div class="realm-card-icon">🗺️</div>
+                    <div class="realm-card-content">
+                        <h3>World Map</h3>
+                        <p>Return to the floating island map and explore all buildings.</p>
+                        <span class="realm-card-tag">Explore Map ➔</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Component Placeholder (Rendered from js/footer.js) -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Modular Component Scripts -->
+    <script src="js/header.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/footer.js"></script>
+</body>
+</html>

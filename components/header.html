@@ -1,0 +1,45 @@
+<!-- ====================================================================
+     AETHER SHARED HEADER & HUD COMPONENT (components/header.html)
+     ==================================================================== -->
+<header class="aether-hud">
+    <div class="hud-brand">
+        <span class="brand-icon">🔮</span>
+        <div>
+            <h1 class="brand-title">AETHER</h1>
+            <span class="brand-subtitle" id="hud-subtitle">Gamified Realm</span>
+        </div>
+    </div>
+
+    <div class="hud-stats">
+        <div class="stat-item">
+            <span class="stat-badge" id="hud-level">LEVEL 4</span>
+        </div>
+
+        <div class="stat-item">
+            <div class="xp-container">
+                <div class="xp-header">
+                    <span>XP PROGRESS</span>
+                    <span id="hud-xp-text">80 / 100</span>
+                </div>
+                <div class="xp-bar-bg">
+                    <div class="xp-bar-fill" id="hud-xp-bar" style="width: 80%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-item">
+            <span class="coin-count" id="hud-coins">🪙 240 COINS</span>
+        </div>
+
+        <div class="stat-item">
+            <span class="today-count" id="hud-today-count">TODAY 4 / 5</span>
+        </div>
+    </div>
+
+    <div class="hud-actions" id="hud-actions">
+        <!-- Back to World or Current Realm Badge injected here -->
+        <a href="index.html" class="btn-return" id="hud-return-btn">
+            <span>←</span> RETURN TO WORLD
+        </a>
+    </div>
+</header>

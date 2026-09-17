@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HALL OF ACHIEVEMENTS — AETHER Trophies</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Component Placeholder (Rendered from js/header.js) -->
+    <div id="header-placeholder"></div>
+
+    <!-- Navigation Bar Component Placeholder (Rendered from js/navbar.js) -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- ====================================================================
+         MAIN CONTENT: HALL OF ACHIEVEMENTS
+         ==================================================================== -->
+    <main class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <span class="page-badge">👑 TROPHY SANCTUARY</span>
+            <h2 class="page-title">HALL OF ACHIEVEMENTS</h2>
+            <p class="page-description">Trophies and badges awarded for dedication and consistency. Unlocked achievements radiate with golden energy.</p>
+        </div>
+
+        <!-- Trophy Showcase Controls -->
+        <section class="form-panel" style="padding: 18px 24px; margin-bottom: 25px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+                <div>
+                    <h4 style="font-family: var(--font-heading); font-size: 1.1rem; color: #ffffff;">Trophy Showcase Controls</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Click any individual achievement card or use the quick buttons to preview unlocked trophies.</p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-timer" id="btn-unlock-all">🏆 UNLOCK ALL</button>
+                    <button class="btn-timer" id="btn-reset-achievements" style="border-color: rgba(255,255,255,0.2);">↺ RESET TO DEFAULT</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Achievements Grid -->
+        <section>
+            <div id="achievements-grid" class="achievements-grid">
+                <!-- Achievements rendered dynamically by achievements.js -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Component Placeholder (Rendered from js/footer.js) -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="aether-toast">
+        <span class="toast-icon">🏆</span>
+        <div>
+            <h4 class="toast-title" id="toast-title">Achievement Update</h4>
+            <p class="toast-desc" id="toast-desc">Badge unlocked.</p>
+        </div>
+    </div>
+
+    <!-- Modular Component Scripts -->
+    <script src="js/header.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/footer.js"></script>
+    <!-- Page Specific JavaScript -->
+    <script src="js/achievements.js"></script>
+</body>
+</html>

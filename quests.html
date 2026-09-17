@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUEST HALL — AETHER Gamified Tasks</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Component Placeholder (Rendered from js/header.js) -->
+    <div id="header-placeholder"></div>
+
+    <!-- Navigation Bar Component Placeholder (Rendered from js/navbar.js) -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- ====================================================================
+         MAIN CONTENT: QUEST HALL
+         ==================================================================== -->
+    <main class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <span class="page-badge">⚔️ GUILD NOTICE BOARD</span>
+            <h2 class="page-title">QUEST HALL</h2>
+            <p class="page-description">Accept new quests, eliminate challenging deadlines, and earn valuable experience and gold coins to level up.</p>
+        </div>
+
+        <!-- Add Quest Form -->
+        <section class="form-panel">
+            <h3 class="form-title"><span>📜</span> Dispatch New Quest</h3>
+            
+            <form id="quest-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="quest-name">Quest Name</label>
+                        <input type="text" id="quest-name" class="form-control" placeholder="e.g. Java Assignment" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="quest-priority">Priority</label>
+                        <select id="quest-priority" class="form-control">
+                            <option value="Normal">Normal (+20 XP, +10 Coins)</option>
+                            <option value="High">High Priority (+30 XP, +15 Coins)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="quest-deadline">Deadline</label>
+                        <input type="text" id="quest-deadline" class="form-control" placeholder="e.g. Tomorrow 5 PM" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="quest-time">Estimated Time</label>
+                        <input type="text" id="quest-time" class="form-control" placeholder="e.g. 2 hours" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <span>⚔️</span> ADD QUEST TO BOARD
+                </button>
+            </form>
+        </section>
+
+        <!-- Active Quests List Container -->
+        <section>
+            <div class="section-heading" style="text-align: left; margin-bottom: 16px;">
+                <h3 class="section-title" style="font-size: 1.4rem;">ACTIVE QUESTS</h3>
+                <p class="section-subtitle">Complete quests to claim your rewards.</p>
+            </div>
+
+            <div id="quest-list" class="quest-list-container">
+                <!-- Quests generated dynamically by quests.js -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Component Placeholder (Rendered from js/footer.js) -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Celebration Toast Banner -->
+    <div id="toast" class="aether-toast">
+        <span class="toast-icon">✨</span>
+        <div>
+            <h4 class="toast-title" id="toast-title">Quest Update</h4>
+            <p class="toast-desc" id="toast-desc">Details here.</p>
+        </div>
+    </div>
+
+    <!-- Modular Component Scripts -->
+    <script src="js/header.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/footer.js"></script>
+    <!-- Page Specific JavaScript -->
+    <script src="js/quests.js"></script>
+</body>
+</html>
