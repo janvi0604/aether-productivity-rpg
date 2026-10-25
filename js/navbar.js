@@ -12,6 +12,12 @@ function renderNavbar() {
     let currentPage = path.split("/").pop();
     if (!currentPage || currentPage === "") currentPage = "index.html";
 
+    // Hide navbar on login.html
+    if (currentPage === "login.html") {
+        navContainer.innerHTML = "";
+        return;
+    }
+
     let links = [
         { file: "index.html", title: "World Map", icon: "🗺️" },
         { file: "hub.html", title: "Aether Hub", icon: "🏰" },
@@ -50,3 +56,6 @@ function renderNavbar() {
 
 // Automatically render when script loads
 renderNavbar();
+
+// Re-render navbar when user profile changes
+window.addEventListener("aether-user-changed", renderNavbar);

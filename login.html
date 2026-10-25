@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HERO PORTAL — Enter the Realm of AETHER</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Component Placeholder (Rendered from js/header.js) -->
+    <div id="header-placeholder"></div>
+
+    <!-- Navigation Bar Component Placeholder (Rendered from js/navbar.js) -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- ====================================================================
+         MAIN CONTENT: HERO AUTHENTICATION & CHARACTER CREATION
+         ==================================================================== -->
+    <main class="container">
+        <div class="page-header" style="text-align: center; margin-bottom: 24px;">
+            <span class="page-badge">🔮 GATEWAY TO AETHER</span>
+            <h2 class="page-title">THE HERO'S PORTAL</h2>
+            <p class="page-description">Authenticate your adventurer identity or summon a new hero to embark on your quests.</p>
+        </div>
+
+        <!-- Auth Center Card Container -->
+        <div class="auth-wrapper">
+            <div class="auth-card">
+                <!-- Portal Crest -->
+                <div class="auth-crest">
+                    <span class="auth-crest-icon" id="portal-crest-icon">🔮</span>
+                    <h3 class="auth-crest-title">AETHER REALM PASS</h3>
+                    <p class="auth-crest-subtitle">Session saved directly to your local browser storage</p>
+                </div>
+
+                <!-- Tab Switchers -->
+                <div class="auth-tabs">
+                    <button type="button" class="auth-tab active" id="tab-btn-login">
+                        <span>⚔️</span> Enter Realm (Login)
+                    </button>
+                    <button type="button" class="auth-tab" id="tab-btn-register">
+                        <span>✨</span> Summon Hero (Sign Up)
+                    </button>
+                </div>
+
+                <!-- TAB 1: LOGIN FORM -->
+                <form id="form-login" class="auth-form-panel active">
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label" for="login-username">Hero Name or Email Address</label>
+                        <input type="text" id="login-username" class="form-control" placeholder="e.g. ShadowCaster or hero@aether.realm" required autocomplete="username">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label class="form-label" for="login-password">Secret Rune / Password</label>
+                        <input type="password" id="login-password" class="form-control" placeholder="Enter your secret rune" required autocomplete="current-password">
+                    </div>
+
+                    <div class="auth-form-actions">
+                        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                            <span>🗝️</span> ENTER THE REALM
+                        </button>
+                    </div>
+
+                    <div class="auth-divider">
+                        <span>OR EMBARK ANONYMOUSLY</span>
+                    </div>
+
+                    <button type="button" class="btn-guest-play" id="btn-guest-play">
+                        <span>⚡</span> Continue as Guest Adventurer
+                    </button>
+                </form>
+
+                <!-- TAB 2: REGISTER / CHARACTER CREATION FORM -->
+                <form id="form-register" class="auth-form-panel" novalidate>
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label class="form-label" for="reg-username">Hero Name / Adventurer Tag *</label>
+                        <input type="text" id="reg-username" class="form-control" placeholder="e.g. Elena the Wise" required autocomplete="username">
+                        <span class="field-error-msg" id="error-reg-username"></span>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label class="form-label" for="reg-email">Email Address *</label>
+                        <input type="email" id="reg-email" class="form-control" placeholder="e.g. elena@aether.realm" required autocomplete="email">
+                        <span class="field-error-msg" id="error-reg-email"></span>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label class="form-label" for="reg-phone">Phone Number (10 Digits) *</label>
+                        <input type="tel" id="reg-phone" class="form-control" placeholder="e.g. 9876543210" required autocomplete="tel" maxlength="15">
+                        <span class="field-error-msg" id="error-reg-phone"></span>
+                    </div>
+
+                    <!-- Class Selection Grid -->
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label">Select Your Hero Class & Perk</label>
+                        <div class="class-picker-grid">
+                            <label class="class-option-card active">
+                                <input type="radio" name="heroClass" value="Scholar" checked>
+                                <span class="class-card-icon">📜</span>
+                                <span class="class-card-name">Scholar</span>
+                                <span class="class-card-perk">+10% XP on Study</span>
+                            </label>
+
+                            <label class="class-option-card">
+                                <input type="radio" name="heroClass" value="Warrior">
+                                <span class="class-card-icon">⚔️</span>
+                                <span class="class-card-name">Warrior</span>
+                                <span class="class-card-perk">+20% Gold on Bounties</span>
+                            </label>
+
+                            <label class="class-option-card">
+                                <input type="radio" name="heroClass" value="Mage">
+                                <span class="class-card-icon">🧙</span>
+                                <span class="class-card-name">Mage</span>
+                                <span class="class-card-perk">+15% Focus Shield</span>
+                            </label>
+
+                            <label class="class-option-card">
+                                <input type="radio" name="heroClass" value="Rogue">
+                                <span class="class-card-icon">🗡️</span>
+                                <span class="class-card-name">Rogue</span>
+                                <span class="class-card-perk">Agile Deadline Dash</span>
+                            </label>
+
+                            <label class="class-option-card">
+                                <input type="radio" name="heroClass" value="Paladin">
+                                <span class="class-card-icon">🛡️</span>
+                                <span class="class-card-name">Paladin</span>
+                                <span class="class-card-perk">Unbreakable Streak</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label class="form-label" for="reg-password">Secret Rune / Password (Min 6 Characters) *</label>
+                        <input type="password" id="reg-password" class="form-control" placeholder="Create a secure rune (at least 6 characters)" required autocomplete="new-password">
+                        <span class="field-error-msg" id="error-reg-password"></span>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                        <span>✨</span> SUMMON HERO & EMBARK
+                    </button>
+                </form>
+
+                <!-- Currently Logged In Hero Badge / Switch -->
+                <div class="auth-current-session" id="auth-current-session">
+                    <span class="session-label">Current Active Hero:</span>
+                    <div class="session-hero-chip">
+                        <span class="session-avatar" id="active-hero-avatar">📜</span>
+                        <div class="session-info">
+                            <span class="session-name" id="active-hero-name">Novice Traveler</span>
+                            <span class="session-class" id="active-hero-class">Class: Scholar</span>
+                        </div>
+                        <button type="button" class="btn-logout-chip" id="btn-portal-logout" title="Log out or switch hero">
+                            Sign Out ➔
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Component Placeholder (Rendered from js/footer.js) -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="aether-toast">
+        <span class="toast-icon">✨</span>
+        <div>
+            <h4 class="toast-title" id="toast-title">Notification</h4>
+            <p class="toast-desc" id="toast-desc">Welcome to Aether!</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/header.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/footer.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

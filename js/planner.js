@@ -1,239 +1,247 @@
 // ==========================================================================
 // AETHER — DAILY PLANNER JAVASCRIPT (js/planner.js)
-// Simple, beginner-friendly Vanilla JS for Timeline and Smart Planner
+// LocalStorage-persisted daily timeline with Smart Planner algorithm
+// that dynamically weaves active Quest Hall bounties into optimal focus slots.
 // ==========================================================================
 
-// Array storing daily scheduled activities
-let dailyActivities = [
-    {
-        name: "Morning Routine & Meditation",
-        startTime: "08:00",
-        endTime: "09:00",
-        category: "Routine"
-    },
-    {
-        name: "Java Assignment Coding",
-        startTime: "09:00",
-        endTime: "11:00",
-        category: "Quest"
-    },
-    {
-        name: "Herbal Tea & Rest Break",
-        startTime: "11:00",
-        endTime: "11:30",
-        category: "Break"
-    },
-    {
-        name: "Mathematics Study Session",
-        startTime: "11:30",
-        endTime: "12:30",
-        category: "Study"
-    },
-    {
-        name: "Aether Project Development",
-        startTime: "14:00",
-        endTime: "16:00",
-        category: "Project"
-    },
-    {
-        name: "Guild Free Time & Gaming",
-        startTime: "17:00",
-        endTime: "18:30",
-        category: "Free Time"
-    }
-];
-
 // Reference DOM elements
-let activityForm = document.getElementById("activity-form");
-let timelineList = document.getElementById("timeline-list");
-let btnSmartGenerate = document.getElementById("btn-smart-generate");
-let hudPlanCount = document.getElementById("hud-plan-count") || document.getElementById("hud-completed-count");
+const activityForm = document.getElementById("activity-form");
+const timelineList = document.getElementById("timeline-list");
+const btnSmartGenerate = document.getElementById("btn-smart-generate");
+const hudPlanCount = document.getElementById("hud-completed-count") || document.getElementById("hud-plan-count");
 
 // Show toast notification
 function showToast(title, message, icon) {
-    let toast = document.getElementById("toast");
-    let toastTitle = document.getElementById("toast-title");
-    let toastDesc = document.getElementById("toast-desc");
+    const toast = document.getElementById("toast");
+    const toastTitle = document.getElementById("toast-title");
+    const toastDesc = document.getElementById("toast-desc");
 
     if (!toast) return;
 
     toastTitle.textContent = title;
     toastDesc.textContent = message;
 
-    let iconSpan = toast.querySelector(".toast-icon");
+    const iconSpan = toast.querySelector(".toast-icon");
     if (iconSpan && icon) {
         iconSpan.textContent = icon;
     }
 
     toast.classList.add("show");
 
-    setTimeout(function() {
+    setTimeout(function () {
         toast.classList.remove("show");
     }, 3500);
 }
 
 // Return category icon and styling
 function getCategoryMeta(category) {
-    if (category === "Study") {
-        return { icon: "📚", color: "var(--color-cyan)" };
-    } else if (category === "Quest") {
-        return { icon: "⚔️", color: "var(--color-orange)" };
-    } else if (category === "Project") {
-        return { icon: "💻", color: "var(--color-purple)" };
-    } else if (category === "Break") {
-        return { icon: "☕", color: "var(--color-gold)" };
-    } else if (category === "Routine") {
-        return { icon: "☀️", color: "var(--color-gold)" };
-    } else {
-        return { icon: "🌿", color: "var(--color-green)" };
+    switch (category) {
+        case "Study":
+            return { icon: "📚", color: "var(--color-cyan)" };
+        case "Quest":
+            return { icon: "⚔️", color: "var(--color-orange)" };
+        case "Project":
+            return { icon: "💻", color: "var(--color-purple)" };
+        case "Break":
+            return { icon: "☕", color: "var(--color-gold)" };
+        case "Routine":
+            return { icon: "☀️", color: "var(--color-gold)" };
+        default:
+            return { icon: "🌿", color: "var(--color-green)" };
     }
-}
-
-// Simple sorting function: sorts activities by start time (earliest first)
-function sortActivities() {
-    dailyActivities.sort(function(a, b) {
-        return a.startTime.localeCompare(b.startTime);
-    });
 }
 
 // Render vertical timeline on screen
 function displayTimeline() {
-    sortActivities();
+    if (!window.AetherStorage || !timelineList) return;
+
+    const dailyActivities = window.AetherStorage.getPlanner();
 
     timelineList.innerHTML = "";
 
     if (dailyActivities.length === 0) {
-        timelineList.innerHTML = "<p style='color: #94a3b8; text-align: center; padding: 25px;'>No activities scheduled for today. Add one above or generate a Smart Plan!</p>";
+        timelineList.innerHTML = `
+            <div style="text-align: center; color: var(--text-secondary); padding: 40px; background: var(--bg-card); border-radius: var(--radius-md); border: 1px dashed var(--border-subtle);">
+                <span style="font-size: 2.2rem; display: block; margin-bottom: 8px;">⏳</span>
+                <h4 style="font-family: var(--font-heading); color: var(--text-primary); margin-bottom: 6px;">Timeline Uncharted</h4>
+                <p>No activities scheduled for today. Log an activity above or click <strong>Generate Smart Plan</strong>!</p>
+            </div>
+        `;
         if (hudPlanCount) hudPlanCount.textContent = "PLAN: 0 EVENTS";
         return;
     }
 
-    for (let i = 0; i < dailyActivities.length; i++) {
-        let act = dailyActivities[i];
-        let meta = getCategoryMeta(act.category);
-
-        let item = document.createElement("div");
-        item.className = "timeline-item";
+    dailyActivities.forEach(act => {
+        const meta = getCategoryMeta(act.category);
+        const item = document.createElement("div");
+        item.className = "timeline-item" + (act.completed ? " timeline-completed" : "");
 
         item.innerHTML = `
             <div class="timeline-time">${act.startTime}</div>
             <div class="timeline-node" style="border-color: ${meta.color}; box-shadow: 0 0 10px ${meta.color};"></div>
-            <div class="timeline-card">
-                <div>
-                    <h4 class="timeline-activity-title">
-                        <span>${meta.icon}</span> ${act.name}
-                    </h4>
-                    <span class="timeline-activity-category">
-                        ${act.startTime} - ${act.endTime} • <span style="color: ${meta.color}; font-weight: 600;">${act.category}</span>
-                    </span>
+            <div class="timeline-card" style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                    <input type="checkbox" 
+                           class="quest-custom-checkbox" 
+                           ${act.completed ? "checked" : ""} 
+                           onchange="handleToggleActivity('${act.id}')"
+                           title="Check off completed activity"
+                           style="width: 20px; height: 20px; flex-shrink: 0;">
+                    <div>
+                        <h4 class="timeline-activity-title" style="${act.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">
+                            <span>${meta.icon}</span> ${escapeHtml(act.name)}
+                        </h4>
+                        <span class="timeline-activity-category">
+                            ${act.startTime} - ${act.endTime} • <span style="color: ${meta.color}; font-weight: 600;">${act.category}</span>
+                            ${act.completed ? ' • <span style="color: var(--color-green); font-weight: 600;">✓ Done</span>' : ''}
+                        </span>
+                    </div>
                 </div>
-                <button class="btn-delete" onclick="deleteActivity(${i})">✕</button>
+                <button type="button" class="btn-delete" onclick="handleDeleteActivity('${act.id}')" title="Delete event">✕</button>
             </div>
         `;
 
         timelineList.appendChild(item);
-    }
+    });
 
+    const completedCount = dailyActivities.filter(a => a.completed).length;
     if (hudPlanCount) {
-        hudPlanCount.textContent = "PLAN: " + dailyActivities.length + " EVENTS";
+        hudPlanCount.textContent = `PLAN: ${completedCount} / ${dailyActivities.length} DONE`;
     }
 }
 
-// Add an activity from the user form
+// Simple HTML escaping
+function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+// Add an activity from form
 function addActivity(event) {
     event.preventDefault();
 
-    let nameInput = document.getElementById("act-name");
-    let startInput = document.getElementById("act-start");
-    let endInput = document.getElementById("act-end");
-    let categoryInput = document.getElementById("act-category");
+    const nameInput = document.getElementById("act-name");
+    const startInput = document.getElementById("act-start");
+    const endInput = document.getElementById("act-end");
+    const categoryInput = document.getElementById("act-category");
 
-    let newActivity = {
-        name: nameInput.value.trim(),
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    window.AetherStorage.addActivity({
+        name: name,
         startTime: startInput.value,
         endTime: endInput.value,
         category: categoryInput.value
-    };
+    });
 
-    dailyActivities.push(newActivity);
-
-    // Reset input fields
     activityForm.reset();
-
-    showToast("Activity Scheduled", newActivity.name + " added to your timeline.", "📅");
-
+    showToast("Activity Scheduled", `"${name}" added to your timeline.`, "📅");
     displayTimeline();
 }
+
+// Toggle activity completion
+window.handleToggleActivity = function (actId) {
+    window.AetherStorage.toggleActivity(actId);
+    displayTimeline();
+};
 
 // Delete an activity
-function deleteActivity(index) {
-    let deletedName = dailyActivities[index].name;
-    dailyActivities.splice(index, 1);
-    showToast("Activity Removed", deletedName + " was deleted.", "🗑️");
+window.handleDeleteActivity = function (actId) {
+    window.AetherStorage.deleteActivity(actId);
+    showToast("Activity Removed", "Event was removed from timeline.", "🗑️");
     displayTimeline();
-}
+};
 
 // ==========================================================================
 // SMART PLANNER ALGORITHM (Rule-based optimization)
-// 1. Prioritize High Priority tasks in morning focus blocks
-// 2. Insert rest interval
-// 3. Place secondary and shorter tasks
+// Pulls live active quests from Quest Hall and allocates focused blocks
 // ==========================================================================
 function generateSmartPlan() {
-    // Overwrite timeline with an optimized student study/productivity schedule
-    dailyActivities = [
+    const user = window.AetherStorage.getCurrentUser();
+    const quests = window.AetherStorage.getQuests(user.id);
+    const activeQuests = quests.filter(q => !q.completed);
+
+    // Sort quests: High priority first
+    const highPriority = activeQuests.filter(q => q.priority === "High");
+    const normalPriority = activeQuests.filter(q => q.priority !== "High");
+
+    const quest1Name = highPriority[0] ? highPriority[0].name : "Priority Sprint: High Value Task";
+    const quest2Name = highPriority[1] ? highPriority[1].name : (normalPriority[0] ? normalPriority[0].name : "Deep Study Session");
+
+    const optimizedSchedule = [
         {
-            name: "Wake Up & Morning Prep",
-            startTime: "07:30",
-            endTime: "08:30",
-            category: "Routine"
+            id: "smart-1",
+            name: "Morning Focus Prep & Guild Review",
+            startTime: "08:00",
+            endTime: "09:00",
+            category: "Routine",
+            completed: false
         },
         {
-            name: "High Priority: Java OOP Assignment",
+            id: "smart-2",
+            name: `Focus Block: ${quest1Name}`,
             startTime: "09:00",
             endTime: "11:00",
-            category: "Quest"
+            category: "Quest",
+            completed: false
         },
         {
+            id: "smart-3",
             name: "Midday Recovery & Coffee Break",
             startTime: "11:00",
             endTime: "11:30",
-            category: "Break"
+            category: "Break",
+            completed: false
         },
         {
-            name: "Mathematics Matrices Deep Dive",
+            id: "smart-4",
+            name: `Secondary Focus: ${quest2Name}`,
             startTime: "11:30",
-            endTime: "12:30",
-            category: "Study"
+            endTime: "13:00",
+            category: "Study",
+            completed: false
         },
         {
-            name: "Lunch & Relaxation",
-            startTime: "12:30",
-            endTime: "13:30",
-            category: "Break"
+            id: "smart-5",
+            name: "Guild Lunch & Recharge",
+            startTime: "13:00",
+            endTime: "14:00",
+            category: "Break",
+            completed: false
         },
         {
-            name: "Aether Web Project Implementation",
+            id: "smart-6",
+            name: "Project Sprint & Implementation",
             startTime: "14:00",
-            endTime: "16:00",
-            category: "Project"
+            endTime: "16:30",
+            category: "Project",
+            completed: false
         },
         {
+            id: "smart-7",
             name: "Evening Guild Leisure & Walk",
             startTime: "17:00",
-            endTime: "18:00",
-            category: "Free Time"
+            endTime: "18:30",
+            category: "Free Time",
+            completed: false
         }
     ];
 
-    showToast("✨ Smart Plan Generated", "Your daily adventure has been reorganized for maximum focus!", "🎯");
-
+    window.AetherStorage.savePlanner(user.id, optimizedSchedule);
+    showToast("✨ Smart Plan Generated", "Weaved active quests into an optimized chronological timeline!", "🎯");
     displayTimeline();
 }
 
 // Event Listeners
-activityForm.addEventListener("submit", addActivity);
-btnSmartGenerate.addEventListener("click", generateSmartPlan);
+if (activityForm) activityForm.addEventListener("submit", addActivity);
+if (btnSmartGenerate) btnSmartGenerate.addEventListener("click", generateSmartPlan);
 
-// Initial display on page load
+// Initialize
 displayTimeline();
+window.addEventListener("aether-planner-changed", displayTimeline);

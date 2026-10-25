@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER — Gamified World Map & Smart Planner</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Component Placeholder (Rendered from js/header.js) -->
+    <div id="header-placeholder"></div>
+
+    <!-- Navigation Bar Component Placeholder (Rendered from js/navbar.js) -->
+    <div id="navbar-placeholder"></div>
+
+    <!-- ====================================================================
+         MAIN CONTENT: WORLD MAP EXPLORATION
+         ==================================================================== -->
+    <main class="container">
+        <div class="world-hero">
+            <h2 class="world-title">THE REALM OF AETHER</h2>
+            <p class="world-subtitle">Explore the floating island and select a building to manage your quests, study sessions, and daily schedule.</p>
+        </div>
+
+        <!-- Interactive Map Stage -->
+        <div class="map-stage-container">
+            <div class="map-image-wrapper">
+                <img src="images/map.png" alt="AETHER Fantasy World Map" class="world-map-img">
+
+                <!-- Hotspot 1: Central Castle -> AETHER HUB -->
+                <a href="hub.html" class="map-hotspot hotspot-castle" style="left: 50%; top: 43%;">
+                    <div class="hotspot-beacon">🏰</div>
+                    <span class="hotspot-label">AETHER HUB</span>
+                    <div class="hotspot-tooltip">
+                        <h4 class="tooltip-title">🏰 AETHER HUB</h4>
+                        <p class="tooltip-desc">Central fortress and master productivity command dashboard.</p>
+                        <span class="tooltip-action">Enter Castle ➔</span>
+                    </div>
+                </a>
+
+                <!-- Hotspot 2: Red / Orange Building -> QUEST HALL -->
+                <a href="quests.html" class="map-hotspot hotspot-quests" style="left: 65%; top: 16%;">
+                    <div class="hotspot-beacon">⚔️</div>
+                    <span class="hotspot-label">QUEST HALL</span>
+                    <div class="hotspot-tooltip">
+                        <h4 class="tooltip-title">⚔️ QUEST HALL</h4>
+                        <p class="tooltip-desc">Manage your active to-do list, slay deadlines, and earn XP.</p>
+                        <span class="tooltip-action">Enter Guild ➔</span>
+                    </div>
+                </a>
+
+                <!-- Hotspot 3: Blue Shielded Arcane Building -> STUDY SANCTUARY -->
+                <a href="study.html" class="map-hotspot hotspot-study" style="left: 19%; top: 56%;">
+                    <div class="hotspot-beacon">📚</div>
+                    <span class="hotspot-label">STUDY SANCTUARY</span>
+                    <div class="hotspot-tooltip">
+                        <h4 class="tooltip-title">📚 STUDY SANCTUARY</h4>
+                        <p class="tooltip-desc">Shielded library for focused subject revision and study timers.</p>
+                        <span class="tooltip-action">Enter Library ➔</span>
+                    </div>
+                </a>
+
+                <!-- Hotspot 4: Green / Rune Building -> DAILY PLANNER -->
+                <a href="planner.html" class="map-hotspot hotspot-planner" style="left: 40%; top: 15%;">
+                    <div class="hotspot-beacon">📅</div>
+                    <span class="hotspot-label">DAILY PLANNER</span>
+                    <div class="hotspot-tooltip">
+                        <h4 class="tooltip-title">📅 DAILY PLANNER</h4>
+                        <p class="tooltip-desc">Plan your daily timeline with rule-based smart scheduling.</p>
+                        <span class="tooltip-action">Open Timeline ➔</span>
+                    </div>
+                </a>
+
+                <!-- Hotspot 5: Purple Building / Market Stall -> REWARD SHOP -->
+                <a href="shop.html" class="map-hotspot hotspot-shop" style="left: 80%; top: 57%;">
+                    <div class="hotspot-beacon">🛒</div>
+                    <span class="hotspot-label">REWARD SHOP</span>
+                    <div class="hotspot-tooltip">
+                        <h4 class="tooltip-title">🛒 REWARD SHOP</h4>
+                        <p class="tooltip-desc">Spend earned coins on real-life breaks, gaming, and treats.</p>
+                        <span class="tooltip-action">Visit Merchant ➔</span>
+                    </div>
+                </a>
+
+                <!-- Hotspot 6: Radiant Gold Building -> HALL OF ACHIEVEMENTS -->
+                <a href="achievements.html" class="map-hotspot hotspot-achievements" style="left: 78%; top: 30%;">
+                    <div class="hotspot-beacon">🏆</div>
+                    <span class="hotspot-label">HALL OF ACHIEVEMENTS</span>
+                    <div class="hotspot-tooltip">
+                        <h4 class="tooltip-title">🏆 ACHIEVEMENTS</h4>
+                        <p class="tooltip-desc">View earned badges, productivity streaks, and master trophies.</p>
+                        <span class="tooltip-action">View Trophies ➔</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- ================================================================
+             REALM LOCATIONS QUICK ACCESS GRID
+             ================================================================ -->
+        <section class="realm-quick-access">
+            <div class="section-heading">
+                <h3 class="section-title">REALM LOCATIONS</h3>
+                <p class="section-subtitle">Click any building above on the map or select a destination below to begin your adventure.</p>
+            </div>
+
+            <div class="realm-grid">
+                <!-- Card 1: Hub -->
+                <a href="hub.html" class="realm-card realm-castle">
+                    <div class="realm-card-icon">🏰</div>
+                    <div class="realm-card-content">
+                        <h3>Aether Hub</h3>
+                        <p>Central overview of your progress, active statistics, and rapid access portals.</p>
+                        <span class="realm-card-tag">Enter Fortress ➔</span>
+                    </div>
+                </a>
+
+                <!-- Card 2: Quests -->
+                <a href="quests.html" class="realm-card realm-quests">
+                    <div class="realm-card-icon">⚔️</div>
+                    <div class="realm-card-content">
+                        <h3>Quest Hall</h3>
+                        <p>Gamified to-do list where tasks grant gold coins and character experience.</p>
+                        <span class="realm-card-tag">View Quests ➔</span>
+                    </div>
+                </a>
+
+                <!-- Card 3: Study -->
+                <a href="study.html" class="realm-card realm-study">
+                    <div class="realm-card-icon">📚</div>
+                    <div class="realm-card-content">
+                        <h3>Study Sanctuary</h3>
+                        <p>Dedicated focus chamber with subject trackers and built-in Pomodoro focus timer.</p>
+                        <span class="realm-card-tag">Begin Studying ➔</span>
+                    </div>
+                </a>
+
+                <!-- Card 4: Planner -->
+                <a href="planner.html" class="realm-card realm-planner">
+                    <div class="realm-card-icon">📅</div>
+                    <div class="realm-card-content">
+                        <h3>Daily Planner</h3>
+                        <p>Chronological adventure timeline with rule-based smart planner scheduling.</p>
+                        <span class="realm-card-tag">View Schedule ➔</span>
+                    </div>
+                </a>
+
+                <!-- Card 5: Shop -->
+                <a href="shop.html" class="realm-card realm-shop">
+                    <div class="realm-card-icon">🛒</div>
+                    <div class="realm-card-content">
+                        <h3>Reward Shop</h3>
+                        <p>Bazaar to spend your hard-earned gold coins on well-deserved real-world rewards.</p>
+                        <span class="realm-card-tag">Browse Shop ➔</span>
+                    </div>
+                </a>
+
+                <!-- Card 6: Achievements -->
+                <a href="achievements.html" class="realm-card realm-achievements">
+                    <div class="realm-card-icon">🏆</div>
+                    <div class="realm-card-content">
+                        <h3>Hall of Achievements</h3>
+                        <p>Celebrate milestone productivity records, unlock badges, and level up.</p>
+                        <span class="realm-card-tag">View Trophies ➔</span>
+                    </div>
+                </a>
+
+                <!-- Card 7: Hero Portal / Login -->
+                <a href="login.html" class="realm-card realm-portal">
+                    <div class="realm-card-icon">🔮</div>
+                    <div class="realm-card-content">
+                        <h3>The Hero's Portal</h3>
+                        <p>Sign in to your adventurer account, create your hero character, or switch profiles.</p>
+                        <span class="realm-card-tag">Access Portal ➔</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Component Placeholder (Rendered from js/footer.js) -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="aether-toast">
+        <span class="toast-icon">✨</span>
+        <div>
+            <h4 class="toast-title" id="toast-title">Notification</h4>
+            <p class="toast-desc" id="toast-desc">Welcome to Aether!</p>
+        </div>
+    </div>
+
+    <!-- Modular Component Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/header.js"></script>
+    <script src="js/navbar.js"></script>
+    <script src="js/footer.js"></script>
+    <!-- Page Specific Script -->
+    <script src="js/main.js"></script>
+</body>
+</html>

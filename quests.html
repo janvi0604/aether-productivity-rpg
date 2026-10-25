@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QUEST HALL — AETHER Gamified Tasks</title>
+    <title>QUEST HALL — AETHER Smart To-Do & Task Board</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -15,14 +15,14 @@
     <div id="navbar-placeholder"></div>
 
     <!-- ====================================================================
-         MAIN CONTENT: QUEST HALL
+         MAIN CONTENT: QUEST HALL (SMART TO-DO & BOUNTY BOARD)
          ==================================================================== -->
     <main class="container">
         <!-- Page Header -->
         <div class="page-header">
-            <span class="page-badge">⚔️ GUILD NOTICE BOARD</span>
+            <span class="page-badge">⚔️ GUILD BOUNTY & NOTICE BOARD</span>
             <h2 class="page-title">QUEST HALL</h2>
-            <p class="page-description">Accept new quests, eliminate challenging deadlines, and earn valuable experience and gold coins to level up.</p>
+            <p class="page-description">Accept new bounties, manage tasks with priority & deadline tracking, and earn experience & gold coins as you slay deadlines.</p>
         </div>
 
         <!-- Add Quest Form -->
@@ -31,41 +31,113 @@
             
             <form id="quest-form">
                 <div class="form-grid">
-                    <div class="form-group">
-                        <label class="form-label" for="quest-name">Quest Name</label>
-                        <input type="text" id="quest-name" class="form-control" placeholder="e.g. Java Assignment" required>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label class="form-label" for="quest-name">Quest / Task Title</label>
+                        <input type="text" id="quest-name" class="form-control" placeholder="e.g. Slay Java Assignment, Master Calculus..." required>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label" for="quest-priority">Priority</label>
+                        <label class="form-label" for="quest-priority">Priority Level</label>
                         <select id="quest-priority" class="form-control">
-                            <option value="Normal">Normal (+20 XP, +10 Coins)</option>
-                            <option value="High">High Priority (+30 XP, +15 Coins)</option>
+                            <option value="High">🔴 High Priority (+35 XP, +20 Coins)</option>
+                            <option value="Medium" selected>🟡 Medium Priority (+20 XP, +10 Coins)</option>
+                            <option value="Low">🟢 Low Priority (+10 XP, +5 Coins)</option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label" for="quest-deadline">Deadline</label>
-                        <input type="text" id="quest-deadline" class="form-control" placeholder="e.g. Tomorrow 5 PM" required>
+                        <label class="form-label" for="quest-deadline">Due Date & Time</label>
+                        <input type="datetime-local" id="quest-deadline" class="form-control" required>
                     </div>
 
                     <div class="form-group">
-                        <label class="form-label" for="quest-time">Estimated Time</label>
-                        <input type="text" id="quest-time" class="form-control" placeholder="e.g. 2 hours" required>
+                        <label class="form-label" for="quest-time">Estimated Duration</label>
+                        <input type="text" id="quest-time" class="form-control" placeholder="e.g. 2 hours, 45 mins" value="1 hour">
                     </div>
                 </div>
 
-                <button type="submit" class="btn-primary">
-                    <span>⚔️</span> ADD QUEST TO BOARD
+                <button type="submit" class="btn-primary" style="margin-top: 8px;">
+                    <span>⚔️</span> POST BOUNTY TO BOARD
                 </button>
             </form>
         </section>
 
+        <!-- Progress Summary Bar Card -->
+        <section class="quest-summary-card" id="quest-summary-panel">
+            <div class="summary-header">
+                <div class="summary-title-group">
+                    <span class="summary-icon">📊</span>
+                    <div>
+                        <h4 class="summary-heading">Bounty Completion Summary</h4>
+                        <p class="summary-subtext" id="summary-subtext">0 of 0 Quests Completed (0%)</p>
+                    </div>
+                </div>
+                <div class="summary-stats-pills">
+                    <span class="pill pill-pending" id="pill-pending">⏳ 0 Pending</span>
+                    <span class="pill pill-completed" id="pill-completed">✓ 0 Completed</span>
+                    <span class="pill pill-overdue" id="pill-overdue">⚠️ 0 Overdue</span>
+                </div>
+            </div>
+
+            <!-- Visual Progress Bar -->
+            <div class="xp-bar-bg" style="height: 12px; margin-top: 14px;">
+                <div class="xp-bar-fill" id="summary-progress-bar" style="width: 0%; background: linear-gradient(90deg, #10b981, #38bdf8);"></div>
+            </div>
+        </section>
+
+        <!-- Quests Controls: Filter Tabs, Search, Sort & Bulk Actions -->
+        <section class="quest-controls-panel">
+            <!-- Filter Tabs -->
+            <div class="filter-tabs-wrapper">
+                <button type="button" class="filter-tab-btn active" data-filter="all" id="tab-filter-all">
+                    All <span class="tab-count" id="count-all">0</span>
+                </button>
+                <button type="button" class="filter-tab-btn" data-filter="active" id="tab-filter-active">
+                    Active <span class="tab-count" id="count-active">0</span>
+                </button>
+                <button type="button" class="filter-tab-btn" data-filter="completed" id="tab-filter-completed">
+                    Completed <span class="tab-count" id="count-completed">0</span>
+                </button>
+            </div>
+
+            <!-- Search & Sort Bar -->
+            <div class="search-sort-wrapper">
+                <div class="search-input-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="quest-search-input" placeholder="Live search tasks by title or keyword..." autocomplete="off">
+                    <button type="button" id="btn-clear-search" class="btn-clear-search" title="Clear search" style="display: none;">✖</button>
+                </div>
+
+                <div class="sort-select-box">
+                    <label for="quest-sort-select">Sort by:</label>
+                    <select id="quest-sort-select">
+                        <option value="due-date">📅 Due Date (Urgent First)</option>
+                        <option value="priority">🔥 Priority (High → Low)</option>
+                        <option value="created-newest">✨ Creation (Newest First)</option>
+                        <option value="created-oldest">⏳ Creation (Oldest First)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="bulk-actions-wrapper">
+                <button type="button" class="btn-bulk btn-mark-all" id="btn-mark-all-done" title="Complete all visible quests">
+                    <span>✓</span> Mark All Done
+                </button>
+                <button type="button" class="btn-bulk btn-clear-done" id="btn-clear-completed" title="Remove completed quests">
+                    <span>🗑️</span> Clear Completed
+                </button>
+            </div>
+        </section>
+
         <!-- Active Quests List Container -->
         <section>
-            <div class="section-heading" style="text-align: left; margin-bottom: 16px;">
-                <h3 class="section-title" style="font-size: 1.4rem;">ACTIVE QUESTS</h3>
-                <p class="section-subtitle">Complete quests to claim your rewards.</p>
+            <div class="section-heading" style="text-align: left; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: baseline;">
+                <div>
+                    <h3 class="section-title" style="font-size: 1.4rem;">BOUNTY BOARD</h3>
+                    <p class="section-subtitle">Click anywhere to check off, or click Edit to update inline.</p>
+                </div>
+                <span id="active-list-count" style="color: var(--color-cyan); font-weight: 600; font-size: 0.9rem;"></span>
             </div>
 
             <div id="quest-list" class="quest-list-container">
@@ -87,6 +159,7 @@
     </div>
 
     <!-- Modular Component Scripts -->
+    <script src="js/storage.js"></script>
     <script src="js/header.js"></script>
     <script src="js/navbar.js"></script>
     <script src="js/footer.js"></script>
