@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
   addQuest,
   updateQuest,
@@ -11,35 +12,60 @@ import {
   setEditingTaskId,
   markAllDone,
   clearCompleted,
+  selectAllQuests,
   selectVisibleQuests,
   selectQuestStats
 } from '../store/questsSlice';
 import { addRewards } from '../store/playerSlice';
 import { triggerToast } from '../components/Toast';
+import { useDebounce } from '../hooks/useDebounce';
+import QuestCard from '../components/QuestCard';
+import Pagination from '../components/Pagination';
+import Modal from '../components/Modal';
+
+const ITEMS_PER_PAGE = 5;
+
+const defaultDeadline = () => {
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const year = tomorrow.getFullYear();
+  const month = String(tomorrow.getMonth() + 1).padStart(2, '0');
+  const day = String(tomorrow.getDate()).padStart(2, '0');
+  const hours = String(tomorrow.getHours()).padStart(2, '0');
+  return `${year}-${month}-${day}T${hours}:00`;
+};
 
 export const QuestHall = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { questId } = useParams();
+
+  const allQuests = useSelector(selectAllQuests);
   const visibleQuests = useSelector(selectVisibleQuests);
   const questStats = useSelector(selectQuestStats);
   const currentFilter = useSelector((state) => state.quests.filter);
-  const searchQuery = useSelector((state) => state.quests.searchQuery);
+  const reduxSearchQuery = useSelector((state) => state.quests.searchQuery);
   const currentSort = useSelector((state) => state.quests.sortBy);
   const editingTaskId = useSelector((state) => state.quests.editingTaskId);
 
-  // Controlled Add Form State
-  const defaultDeadline = () => {
-    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    const year = tomorrow.getFullYear();
-    const month = String(tomorrow.getMonth() + 1).padStart(2, '0');
-    const day = String(tomorrow.getDate()).padStart(2, '0');
-    const hours = String(tomorrow.getHours()).padStart(2, '0');
-    return `${year}-${month}-${day}T${hours}:00`;
-  };
+  // Refs for DOM focus management
+  const searchInputRef = useRef(null);
 
+  // Controlled Add Form State & Validation
   const [formName, setFormName] = useState('');
   const [formPriority, setFormPriority] = useState('Medium');
-  const [formDeadline, setFormDeadline] = useState(defaultDeadline());
+  const [formDeadline, setFormDeadline] = useState(defaultDeadline);
   const [formTime, setFormTime] = useState('1 hour');
+  const [formError, setFormError] = useState('');
+
+  // Debounced Search State
+  const [localSearch, setLocalSearch] = useState(reduxSearchQuery || '');
+  const debouncedSearch = useDebounce(localSearch, 250);
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // Clear Completed Confirm Modal State
+  const [showClearModal, setShowClearModal] = useState(false);
 
   // Controlled Inline Edit State
   const [editState, setEditState] = useState({
@@ -49,85 +75,144 @@ export const QuestHall = () => {
     estimatedTime: '1 hour'
   });
 
+  useEffect(() => {
+    dispatch(setSearchQuery(debouncedSearch));
+    setCurrentPage(1);
+  }, [debouncedSearch, dispatch]);
+
+  // Reset to page 1 when filter or sort changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [currentFilter, currentSort]);
+
+  // Memoized pagination slice
+  const totalPages = useMemo(() => {
+    return Math.max(1, Math.ceil(visibleQuests.length / ITEMS_PER_PAGE));
+  }, [visibleQuests.length]);
+
+  const paginatedQuests = useMemo(() => {
+    const safePage = Math.min(currentPage, totalPages);
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return visibleQuests.slice(start, start + ITEMS_PER_PAGE);
+  }, [visibleQuests, currentPage, totalPages]);
+
+  // Dynamic route lookup for /quests/:questId
+  const inspectedQuest = useMemo(() => {
+    if (!questId) return null;
+    return allQuests.find((q) => q.id === questId) || null;
+  }, [questId, allQuests]);
+
   const handleAddQuestSubmit = (e) => {
     e.preventDefault();
-    if (!formName.trim()) return;
+    const trimmed = formName.trim();
+    if (!trimmed) {
+      setFormError('Quest title is required before dispatching.');
+      return;
+    }
+    if (trimmed.length < 3) {
+      setFormError('Quest title must be at least 3 characters long.');
+      return;
+    }
 
-    dispatch(addQuest({
-      name: formName,
-      priority: formPriority,
-      dueDate: formDeadline,
-      estimatedTime: formTime.trim() || '1 hour'
-    }));
+    setFormError('');
+    dispatch(
+      addQuest({
+        name: trimmed,
+        priority: formPriority,
+        dueDate: formDeadline,
+        estimatedTime: formTime.trim() || '1 hour'
+      })
+    );
 
-    triggerToast('New Bounty Dispatched!', `"${formName}" added to the board.`, '📜');
-
-    // Reset form
+    triggerToast('New Bounty Dispatched!', `"${trimmed}" added to the board.`, '📜');
     setFormName('');
     setFormPriority('Medium');
     setFormDeadline(defaultDeadline());
     setFormTime('1 hour');
   };
 
-  const handleToggle = (quest) => {
-    dispatch(toggleQuest(quest.id));
+  const handleToggle = useCallback(
+    (quest) => {
+      dispatch(toggleQuest(quest.id));
 
-    if (!quest.completed) {
-      // Award XP & Coins based on priority
-      let xpGain = 20;
-      let coinGain = 10;
-      if (quest.priority === 'High') {
-        xpGain = 35;
-        coinGain = 20;
-      } else if (quest.priority === 'Low') {
-        xpGain = 10;
-        coinGain = 5;
+      if (!quest.completed) {
+        let xpGain = 20;
+        let coinGain = 10;
+        if (quest.priority === 'High') {
+          xpGain = 35;
+          coinGain = 20;
+        } else if (quest.priority === 'Low') {
+          xpGain = 10;
+          coinGain = 5;
+        }
+
+        dispatch(addRewards({ xp: xpGain, coins: coinGain }));
+        triggerToast('Quest Completed!', `Slayed "${quest.name}" (+${xpGain} XP, +${coinGain} Coins)!`, '⚔️');
+      } else {
+        triggerToast('Quest Re-activated', `Returned "${quest.name}" to active status.`, '🔄');
       }
+    },
+    [dispatch]
+  );
 
-      dispatch(addRewards({ xp: xpGain, coins: coinGain }));
-      triggerToast('Quest Completed!', `Slayed "${quest.name}" (+${xpGain} XP, +${coinGain} Coins)!`, '⚔️');
-    } else {
-      triggerToast('Quest Re-activated', `Returned "${quest.name}" to active status.`, '🔄');
-    }
-  };
+  const startEdit = useCallback(
+    (quest) => {
+      dispatch(setEditingTaskId(quest.id));
+      setEditState({
+        name: quest.name,
+        priority: quest.priority || 'Medium',
+        dueDate: quest.dueDate || '',
+        estimatedTime: quest.estimatedTime || '1 hour'
+      });
+    },
+    [dispatch]
+  );
 
-  const startEdit = (quest) => {
-    dispatch(setEditingTaskId(quest.id));
-    setEditState({
-      name: quest.name,
-      priority: quest.priority || 'Medium',
-      dueDate: quest.dueDate || '',
-      estimatedTime: quest.estimatedTime || '1 hour'
-    });
-  };
-
-  const cancelEdit = () => {
+  const cancelEdit = useCallback(() => {
     dispatch(setEditingTaskId(null));
-  };
+  }, [dispatch]);
 
-  const saveEdit = (id) => {
-    if (!editState.name.trim()) {
-      triggerToast('Error', 'Quest title cannot be empty.', '⚠️');
-      return;
-    }
-
-    dispatch(updateQuest({
-      id,
-      updates: {
-        name: editState.name.trim(),
-        priority: editState.priority,
-        dueDate: editState.dueDate,
-        estimatedTime: editState.estimatedTime
+  const saveEdit = useCallback(
+    (id) => {
+      if (!editState.name.trim()) {
+        triggerToast('Error', 'Quest title cannot be empty.', '⚠️');
+        return;
       }
-    }));
 
-    triggerToast('Quest Updated', 'Changes saved successfully.', '💾');
-  };
+      dispatch(
+        updateQuest({
+          id,
+          updates: {
+            name: editState.name.trim(),
+            priority: editState.priority,
+            dueDate: editState.dueDate,
+            estimatedTime: editState.estimatedTime
+          }
+        })
+      );
 
-  const handleDelete = (id, name) => {
-    dispatch(deleteQuest(id));
-    triggerToast('Bounty Banished', `"${name}" removed from the board.`, '🗑️');
-  };
+      triggerToast('Quest Updated', 'Changes saved successfully.', '💾');
+    },
+    [dispatch, editState]
+  );
+
+  const handleDelete = useCallback(
+    (id, name) => {
+      dispatch(deleteQuest(id));
+      if (questId === id) {
+        navigate('/quests');
+      }
+      triggerToast('Bounty Banished', `"${name}" removed from the board.`, '🗑️');
+    },
+    [dispatch, navigate, questId]
+  );
+
+  const handleInspect = useCallback(
+    (id) => {
+      navigate(`/quests/${id}`);
+    },
+    [navigate]
+  );
 
   const handleMarkAllDone = () => {
     dispatch(markAllDone());
@@ -135,12 +220,13 @@ export const QuestHall = () => {
     triggerToast('All Quests Cleared!', 'Unbelievable valor! All bounties marked completed.', '🏆');
   };
 
-  const handleClearCompleted = () => {
+  const confirmClearCompleted = () => {
     dispatch(clearCompleted());
+    setShowClearModal(false);
     triggerToast('Board Purged', 'Cleared completed bounties from the board.', '🧹');
   };
 
-  const formatDueDate = (isoString) => {
+  const formatDueDate = useCallback((isoString) => {
     if (!isoString) return 'No deadline set';
     const d = new Date(isoString);
     if (isNaN(d.getTime())) return isoString;
@@ -151,12 +237,12 @@ export const QuestHall = () => {
       hour: 'numeric',
       minute: '2-digit'
     });
-  };
+  }, []);
 
-  const isOverdue = (dueDate, completed) => {
+  const isOverdue = useCallback((dueDate, completed) => {
     if (completed || !dueDate) return false;
     return new Date(dueDate).getTime() < Date.now();
-  };
+  }, []);
 
   return (
     <div>
@@ -164,26 +250,32 @@ export const QuestHall = () => {
       <div className="page-header">
         <span className="page-badge">⚔️ GUILD BOUNTY & NOTICE BOARD</span>
         <h2 className="page-title">QUEST HALL</h2>
-        <p className="page-description">Accept new bounties, manage tasks with priority & deadline tracking, and earn experience & gold coins as you slay deadlines.</p>
+        <p className="page-description">
+          Accept new bounties, manage tasks with priority & deadline tracking, and earn experience & gold coins as you slay deadlines.
+        </p>
       </div>
 
       {/* Add Quest Form */}
       <section className="form-panel">
         <h3 className="form-title"><span>📜</span> Dispatch New Quest</h3>
 
-        <form onSubmit={handleAddQuestSubmit}>
+        <form onSubmit={handleAddQuestSubmit} noValidate>
           <div className="form-grid">
             <div className="form-group" style={{ gridColumn: 'span 2' }}>
               <label className="form-label" htmlFor="quest-name">Quest / Task Title</label>
               <input
                 type="text"
                 id="quest-name"
-                className="form-control"
+                className={`form-control ${formError ? 'input-error' : ''}`}
                 placeholder="e.g. Slay Java Assignment, Master Calculus..."
                 value={formName}
-                onChange={(e) => setFormName(e.target.value)}
+                onChange={(e) => {
+                  setFormName(e.target.value);
+                  if (formError) setFormError('');
+                }}
                 required
               />
+              {formError && <span className="field-error-msg">{formError}</span>}
             </div>
 
             <div className="form-group">
@@ -252,7 +344,6 @@ export const QuestHall = () => {
           </div>
         </div>
 
-        {/* Visual Progress Bar */}
         <div className="xp-bar-bg" style={{ height: '12px', marginTop: '14px' }}>
           <div
             className="xp-bar-fill"
@@ -261,9 +352,8 @@ export const QuestHall = () => {
         </div>
       </section>
 
-      {/* Controls: Filter Tabs, Search, Sort & Bulk Actions */}
+      {/* Controls: Filter Tabs, Debounced Search, Sort & Bulk Actions */}
       <section className="quest-controls-panel">
-        {/* Filter Tabs */}
         <div className="filter-tabs-wrapper">
           <button
             type="button"
@@ -288,21 +378,24 @@ export const QuestHall = () => {
           </button>
         </div>
 
-        {/* Search & Sort Bar */}
         <div className="search-sort-wrapper">
           <div className="search-input-box">
             <span className="search-icon">🔍</span>
             <input
+              ref={searchInputRef}
               type="text"
-              placeholder="Live search tasks by title or keyword..."
-              value={searchQuery}
-              onChange={(e) => dispatch(setSearchQuery(e.target.value))}
+              placeholder="Debounced search by title or priority..."
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
             />
-            {searchQuery && (
+            {localSearch && (
               <button
                 type="button"
                 className="btn-clear-search"
-                onClick={() => dispatch(setSearchQuery(''))}
+                onClick={() => {
+                  setLocalSearch('');
+                  if (searchInputRef.current) searchInputRef.current.focus();
+                }}
                 title="Clear search"
               >
                 ✖
@@ -325,7 +418,6 @@ export const QuestHall = () => {
           </div>
         </div>
 
-        {/* Bulk Actions */}
         <div className="bulk-actions-wrapper">
           <button
             type="button"
@@ -338,7 +430,13 @@ export const QuestHall = () => {
           <button
             type="button"
             className="btn-bulk btn-clear-done"
-            onClick={handleClearCompleted}
+            onClick={() => {
+              if (questStats.completed === 0) {
+                triggerToast('Nothing to Clear', 'No completed bounties to remove.', 'ℹ️');
+                return;
+              }
+              setShowClearModal(true);
+            }}
             title="Remove completed quests"
           >
             <span>🗑️</span> Clear Completed
@@ -348,155 +446,137 @@ export const QuestHall = () => {
 
       {/* Quests List */}
       <section>
-        <div className="section-heading" style={{ textAlign: 'left', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <div
+          className="section-heading"
+          style={{ textAlign: 'left', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}
+        >
           <div>
             <h3 className="section-title" style={{ fontSize: '1.4rem' }}>BOUNTY BOARD</h3>
-            <p className="section-subtitle">Click anywhere to check off, or click Edit to update inline.</p>
+            <p className="section-subtitle">Click checkbox to complete, eye icon to inspect route, or pencil to edit inline.</p>
           </div>
           <span style={{ color: 'var(--color-cyan)', fontWeight: 600, fontSize: '0.9rem' }}>
-            Showing {visibleQuests.length} of {questStats.total} bounties
+            Showing {paginatedQuests.length} of {visibleQuests.length} matching bounties
           </span>
         </div>
 
         <div className="quest-list-container">
-          {visibleQuests.length === 0 ? (
+          {paginatedQuests.length === 0 ? (
             <div className="empty-quest-state">
               <span className="empty-icon">🛡️</span>
               <h4>No Quests Found</h4>
               <p>No quests match your current filter or search criteria. Dispatch one above!</p>
             </div>
           ) : (
-            visibleQuests.map((task) => {
-              const overdue = isOverdue(task.dueDate, task.completed);
-              const isEditing = editingTaskId === task.id;
-
-              const priorityClass = task.priority === 'High' ? 'priority-high' : (task.priority === 'Medium' ? 'priority-medium' : 'priority-normal');
-
-              if (isEditing) {
-                return (
-                  <div key={task.id} className="quest-card quest-card-editing">
-                    <div className="inline-edit-form">
-                      <div className="form-group" style={{ marginBottom: '10px' }}>
-                        <label className="form-label">Quest Title</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          value={editState.name}
-                          onChange={(e) => setEditState({ ...editState, name: e.target.value })}
-                          required
-                        />
-                      </div>
-                      <div className="inline-edit-grid">
-                        <div className="form-group">
-                          <label className="form-label">Priority</label>
-                          <select
-                            className="form-control"
-                            value={editState.priority}
-                            onChange={(e) => setEditState({ ...editState, priority: e.target.value })}
-                          >
-                            <option value="High">🔴 High</option>
-                            <option value="Medium">🟡 Medium</option>
-                            <option value="Low">🟢 Low</option>
-                          </select>
-                        </div>
-                        <div className="form-group">
-                          <label className="form-label">Due Date & Time</label>
-                          <input
-                            type="datetime-local"
-                            className="form-control"
-                            value={editState.dueDate}
-                            onChange={(e) => setEditState({ ...editState, dueDate: e.target.value })}
-                          />
-                        </div>
-                        <div className="form-group">
-                          <label className="form-label">Estimated Duration</label>
-                          <input
-                            type="text"
-                            className="form-control"
-                            value={editState.estimatedTime}
-                            onChange={(e) => setEditState({ ...editState, estimatedTime: e.target.value })}
-                          />
-                        </div>
-                      </div>
-                      <div className="inline-edit-actions">
-                        <button type="button" className="btn-save-inline" onClick={() => saveEdit(task.id)}>
-                          💾 Save Changes
-                        </button>
-                        <button type="button" className="btn-cancel-inline" onClick={cancelEdit}>
-                          ✖ Cancel
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              }
-
-              return (
-                <div
-                  key={task.id}
-                  className={`quest-card ${task.completed ? 'quest-completed' : ''} ${overdue ? 'quest-card-overdue' : ''}`}
-                >
-                  <div className="quest-checkbox-wrapper">
-                    <input
-                      type="checkbox"
-                      className="quest-custom-checkbox"
-                      checked={task.completed}
-                      onChange={() => handleToggle(task)}
-                      title="Mark quest completed"
-                    />
-                  </div>
-
-                  <div className="quest-content">
-                    <div className="quest-header-row">
-                      <h4 className={`quest-title ${task.completed ? 'title-completed' : ''}`}>
-                        {task.name}
-                      </h4>
-                      <div className="quest-badges">
-                        {overdue && <span className="badge-overdue">⚠️ OVERDUE</span>}
-                        <span className={`priority-chip ${priorityClass}`}>{task.priority}</span>
-                      </div>
-                    </div>
-
-                    <div className="quest-meta-row">
-                      <span className="quest-meta-item">
-                        <span className="meta-icon">📅</span>
-                        <span className={overdue ? 'meta-overdue-text' : ''}>
-                          Due: {formatDueDate(task.dueDate)}
-                        </span>
-                      </span>
-                      <span className="quest-meta-item">
-                        <span className="meta-icon">⏱️</span> {task.estimatedTime || '1 hr'}
-                      </span>
-                      {task.completed && (
-                        <span className="quest-meta-item status-cleared">✓ Cleared</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="quest-card-actions">
-                    <button
-                      type="button"
-                      className="btn-action-icon btn-edit-quest"
-                      onClick={() => startEdit(task)}
-                      title="Edit quest inline"
-                    >
-                      ✏️
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-action-icon btn-delete-quest"
-                      onClick={() => handleDelete(task.id, task.name)}
-                      title="Banish quest"
-                    >
-                      🗑️
-                    </button>
-                  </div>
-                </div>
-              );
-            })
+            paginatedQuests.map((task) => (
+              <QuestCard
+                key={task.id}
+                task={task}
+                isEditing={editingTaskId === task.id}
+                overdue={isOverdue(task.dueDate, task.completed)}
+                editState={editState}
+                setEditState={setEditState}
+                onToggle={handleToggle}
+                onStartEdit={startEdit}
+                onSaveEdit={saveEdit}
+                onCancelEdit={cancelEdit}
+                onDelete={handleDelete}
+                onInspect={handleInspect}
+                formatDueDate={formatDueDate}
+              />
+            ))
           )}
         </div>
+
+        {/* Pagination Controls */}
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={visibleQuests.length}
+          itemLabel="quests"
+        />
       </section>
+
+      {/* Dynamic Route Modal (/quests/:questId) */}
+      <Modal
+        isOpen={Boolean(inspectedQuest)}
+        onClose={() => navigate('/quests')}
+        title={inspectedQuest ? inspectedQuest.name : 'Quest Scroll'}
+        icon="⚔️"
+        footer={
+          inspectedQuest && (
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn-save-inline"
+                onClick={() => handleToggle(inspectedQuest)}
+              >
+                {inspectedQuest.completed ? '🔄 Mark Active' : '✓ Complete Quest'}
+              </button>
+              <button
+                type="button"
+                className="btn-cancel-inline"
+                onClick={() => navigate('/quests')}
+              >
+                Close
+              </button>
+            </div>
+          )
+        }
+      >
+        {inspectedQuest && (
+          <div className="player-stats-content">
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', marginBottom: '10px' }}>
+              Dynamic Route: <code>/quests/{inspectedQuest.id}</code>
+            </p>
+            <div className="player-stat-row">
+              <span className="stat-label">Priority</span>
+              <span className="stat-value">{inspectedQuest.priority}</span>
+            </div>
+            <div className="player-stat-row">
+              <span className="stat-label">Deadline</span>
+              <span className="stat-value">{formatDueDate(inspectedQuest.dueDate)}</span>
+            </div>
+            <div className="player-stat-row">
+              <span className="stat-label">Estimated Duration</span>
+              <span className="stat-value">{inspectedQuest.estimatedTime || '1 hour'}</span>
+            </div>
+            <div className="player-stat-row">
+              <span className="stat-label">Status</span>
+              <span className="stat-value" style={{ color: inspectedQuest.completed ? 'var(--color-green)' : 'var(--color-gold)' }}>
+                {inspectedQuest.completed ? '✓ Completed' : '⏳ Active Bounty'}
+              </span>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Confirmation Modal for Clear Completed */}
+      <Modal
+        isOpen={showClearModal}
+        onClose={() => setShowClearModal(false)}
+        title="Purge Completed Bounties?"
+        icon="🧹"
+        footer={
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn-cancel-inline" onClick={() => setShowClearModal(false)}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="btn-save-inline"
+              style={{ background: 'var(--color-red)', color: '#fff' }}
+              onClick={confirmClearCompleted}
+            >
+              Confirm Purge ({questStats.completed})
+            </button>
+          </div>
+        }
+      >
+        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          Are you sure you want to remove all <strong>{questStats.completed}</strong> completed quests from the Bounty Board? Your earned XP and Gold Coins will remain safe!
+        </p>
+      </Modal>
     </div>
   );
 };

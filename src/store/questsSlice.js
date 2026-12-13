@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, createSelector } from '@reduxjs/toolkit';
 
 const STARTER_QUESTS = [
   {
@@ -23,7 +23,7 @@ const STARTER_QUESTS = [
     id: 'quest-starter-3',
     name: 'Morning Meditation & Focus Ritual',
     priority: 'Low',
-    dueDate: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString().slice(0, 16), // Overdue for demo
+    dueDate: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString().slice(0, 16),
     estimatedTime: '30 mins',
     completed: false,
     createdAt: Date.now() - 10800000
@@ -41,9 +41,9 @@ const loadInitialQuests = () => {
 
 const initialState = {
   items: loadInitialQuests(),
-  filter: 'all', // 'all' | 'active' | 'completed'
+  filter: 'all',
   searchQuery: '',
-  sortBy: 'due-date', // 'due-date' | 'priority' | 'created-newest' | 'created-oldest'
+  sortBy: 'due-date',
   editingTaskId: null
 };
 
@@ -67,7 +67,7 @@ export const questsSlice = createSlice({
 
     updateQuest: (state, action) => {
       const { id, updates } = action.payload;
-      const index = state.items.findIndex(q => q.id === id);
+      const index = state.items.findIndex((q) => q.id === id);
       if (index !== -1) {
         state.items[index] = { ...state.items[index], ...updates, updatedAt: Date.now() };
         state.editingTaskId = null;
@@ -76,12 +76,12 @@ export const questsSlice = createSlice({
     },
 
     deleteQuest: (state, action) => {
-      state.items = state.items.filter(q => q.id !== action.payload);
+      state.items = state.items.filter((q) => q.id !== action.payload);
       localStorage.setItem('aether_redux_quests', JSON.stringify(state.items));
     },
 
     toggleQuest: (state, action) => {
-      const quest = state.items.find(q => q.id === action.payload);
+      const quest = state.items.find((q) => q.id === action.payload);
       if (quest) {
         quest.completed = !quest.completed;
         localStorage.setItem('aether_redux_quests', JSON.stringify(state.items));
@@ -105,12 +105,14 @@ export const questsSlice = createSlice({
     },
 
     markAllDone: (state) => {
-      state.items.forEach(q => { q.completed = true; });
+      state.items.forEach((q) => {
+        q.completed = true;
+      });
       localStorage.setItem('aether_redux_quests', JSON.stringify(state.items));
     },
 
     clearCompleted: (state) => {
-      state.items = state.items.filter(q => !q.completed);
+      state.items = state.items.filter((q) => !q.completed);
       localStorage.setItem('aether_redux_quests', JSON.stringify(state.items));
     }
   }
@@ -129,17 +131,19 @@ export const {
   clearCompleted
 } = questsSlice.actions;
 
-// Derived State Selectors
+// Memoized Derived State Selectors
 export const selectAllQuests = (state) => state.quests.items;
+const selectFilter = (state) => state.quests.filter;
+const selectSearchQuery = (state) => state.quests.searchQuery;
+const selectSortBy = (state) => state.quests.sortBy;
 
-export const selectQuestStats = (state) => {
-  const quests = state.quests.items;
+export const selectQuestStats = createSelector([selectAllQuests], (quests) => {
   const total = quests.length;
   let completed = 0;
   let overdue = 0;
   const now = Date.now();
 
-  quests.forEach(q => {
+  quests.forEach((q) => {
     if (q.completed) {
       completed++;
     } else if (q.dueDate && new Date(q.dueDate).getTime() < now) {
@@ -151,47 +155,44 @@ export const selectQuestStats = (state) => {
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
 
   return { total, completed, pending, overdue, percent };
-};
+});
 
-export const selectVisibleQuests = (state) => {
-  const { items, filter, searchQuery, sortBy } = state.quests;
-  let result = [...items];
+export const selectVisibleQuests = createSelector(
+  [selectAllQuests, selectFilter, selectSearchQuery, selectSortBy],
+  (items, filter, searchQuery, sortBy) => {
+    const result = [...items].filter((task) => {
+      if (filter === 'active' && task.completed) return false;
+      if (filter === 'completed' && !task.completed) return false;
 
-  // 1. Filter
-  if (filter === 'active') {
-    result = result.filter(q => !q.completed);
-  } else if (filter === 'completed') {
-    result = result.filter(q => q.completed);
-  }
+      if (searchQuery && searchQuery.trim() !== '') {
+        const q = searchQuery.toLowerCase().trim();
+        const matchName = task.name.toLowerCase().includes(q);
+        const matchPriority = task.priority && task.priority.toLowerCase().includes(q);
+        const matchTime = task.estimatedTime && task.estimatedTime.toLowerCase().includes(q);
+        return matchName || matchPriority || matchTime;
+      }
 
-  // 2. Search
-  if (searchQuery && searchQuery.trim() !== '') {
-    const q = searchQuery.toLowerCase().trim();
-    result = result.filter(task =>
-      task.name.toLowerCase().includes(q) ||
-      (task.priority && task.priority.toLowerCase().includes(q)) ||
-      (task.estimatedTime && task.estimatedTime.toLowerCase().includes(q))
-    );
-  }
+      return true;
+    });
 
-  // 3. Sort
-  const priorityWeight = { High: 3, Medium: 2, Low: 1, Normal: 2 };
-  result.sort((a, b) => {
-    if (sortBy === 'priority') {
-      return (priorityWeight[b.priority] || 1) - (priorityWeight[a.priority] || 1);
-    } else if (sortBy === 'created-newest') {
-      return (b.createdAt || 0) - (a.createdAt || 0);
-    } else if (sortBy === 'created-oldest') {
-      return (a.createdAt || 0) - (b.createdAt || 0);
-    } else {
-      // Due Date (urgent first)
+    const priorityWeight = { High: 3, Medium: 2, Low: 1, Normal: 2 };
+    result.sort((a, b) => {
+      if (sortBy === 'priority') {
+        return (priorityWeight[b.priority] || 1) - (priorityWeight[a.priority] || 1);
+      }
+      if (sortBy === 'created-newest') {
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      }
+      if (sortBy === 'created-oldest') {
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      }
       if (!a.dueDate) return 1;
       if (!b.dueDate) return -1;
       return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
-    }
-  });
+    });
 
-  return result;
-};
+    return result;
+  }
+);
 
 export default questsSlice.reducer;

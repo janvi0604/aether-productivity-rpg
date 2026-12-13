@@ -1,23 +1,56 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { selectAllQuests, selectQuestStats } from '../store/questsSlice';
 import { selectPlayerStats } from '../store/playerSlice';
 import { useAuth } from '../context/AuthContext';
+import { fetchDailyWisdom } from '../services/api';
+import Modal from '../components/Modal';
 
 export const Hub = () => {
   const { currentUser } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const playerStats = useSelector(selectPlayerStats);
   const questStats = useSelector(selectQuestStats);
   const allQuests = useSelector(selectAllQuests);
 
-  const activeQuests = allQuests.filter(q => !q.completed);
-  const topUpcoming = activeQuests.slice(0, 3);
+  // REST API State: Guild Oracle Wisdom
+  const [wisdom, setWisdom] = useState(null);
+  const [wisdomStatus, setWisdomStatus] = useState('loading'); // 'loading' | 'success' | 'error'
+  const [wisdomError, setWisdomError] = useState('');
 
-  const isOverdue = (dueDate) => {
+  const isOracleModalOpen = location.pathname === '/hub/oracle';
+
+  const loadWisdom = useCallback(async (signal) => {
+    setWisdomStatus('loading');
+    setWisdomError('');
+    try {
+      const data = await fetchDailyWisdom(signal);
+      setWisdom(data);
+      setWisdomStatus('success');
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      setWisdomError(err.message || 'Failed to summon Guild Oracle wisdom.');
+      setWisdomStatus('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadWisdom(controller.signal);
+    return () => controller.abort();
+  }, [loadWisdom]);
+
+  // Memoized derived quest lists
+  const topUpcoming = useMemo(() => {
+    return allQuests.filter((q) => !q.completed).slice(0, 3);
+  }, [allQuests]);
+
+  const isOverdue = useCallback((dueDate) => {
     if (!dueDate) return false;
     return new Date(dueDate).getTime() < Date.now();
-  };
+  }, []);
 
   return (
     <div>
@@ -25,15 +58,17 @@ export const Hub = () => {
       <div className="page-header">
         <span className="page-badge">👑 FORTRESS HEADQUARTERS</span>
         <h2 className="page-title">AETHER HUB</h2>
-        <p className="page-description">Welcome back, Hero. Review your realm's daily progress, player statistics, and upcoming quests before embarking.</p>
+        <p className="page-description">
+          Welcome back, {currentUser?.heroName || currentUser?.username || 'Hero'}. Review your realm&apos;s daily progress, player statistics, and upcoming quests before embarking.
+        </p>
       </div>
 
       {/* Dashboard Two-Column Cards Grid */}
       <div className="hub-dashboard-grid">
         {/* Card 1: Today's Progress */}
-        <div className="hub-card">
+        <section className="hub-card" aria-label="Today Progress">
           <div className="hub-card-header">
-            <h3 className="hub-card-title"><span>📊</span> Today's Progress</h3>
+            <h3 className="hub-card-title"><span>📊</span> Today&apos;s Progress</h3>
             <span className="priority-chip priority-normal">{questStats.percent}% Achieved</span>
           </div>
 
@@ -51,10 +86,10 @@ export const Hub = () => {
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Card 2: Player Stats */}
-        <div className="hub-card">
+        <section className="hub-card" aria-label="Adventurer Stats">
           <div className="hub-card-header">
             <h3 className="hub-card-title"><span>🛡️</span> Adventurer Stats</h3>
             <span className="stat-badge">Rank: Master {currentUser?.heroClass || 'Adventurer'}</span>
@@ -81,10 +116,10 @@ export const Hub = () => {
               <span className="stat-value" style={{ color: 'var(--color-orange)' }}>{playerStats.streak || 5} Days Streak</span>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Card 3: Upcoming Tasks */}
-        <div className="hub-card">
+        <section className="hub-card" aria-label="Upcoming Tasks">
           <div className="hub-card-header">
             <h3 className="hub-card-title"><span>⚔️</span> Upcoming Tasks</h3>
             <Link to="/quests" className="realm-card-tag">Go to Quests ➔</Link>
@@ -96,13 +131,18 @@ export const Hub = () => {
                 ✨ All bounties cleared! Accept new quests in the Quest Hall.
               </li>
             ) : (
-              topUpcoming.map(q => {
+              topUpcoming.map((q) => {
                 const overdue = isOverdue(q.dueDate);
-                const priorityClass = q.priority === 'High' ? 'priority-high' : (q.priority === 'Medium' ? 'priority-medium' : 'priority-normal');
+                const priorityClass =
+                  q.priority === 'High'
+                    ? 'priority-high'
+                    : q.priority === 'Medium'
+                    ? 'priority-medium'
+                    : 'priority-normal';
 
                 return (
                   <li key={q.id} className="hub-task-item">
-                    <span className="hub-task-name">
+                    <Link to={`/quests/${q.id}`} className="hub-task-name" style={{ flex: 1 }}>
                       <span>{q.priority === 'High' ? '⚔️' : '📜'}</span>
                       {q.name}
                       {overdue && (
@@ -110,29 +150,61 @@ export const Hub = () => {
                           ⚠️ OVERDUE
                         </span>
                       )}
-                    </span>
+                    </Link>
                     <span className={`priority-chip ${priorityClass}`}>{q.priority}</span>
                   </li>
                 );
               })
             )}
           </ul>
-        </div>
+        </section>
 
-        {/* Card 4: Daily Wisdom */}
-        <div className="hub-card">
+        {/* Card 4: Guild Chronicle (REST API Integration with Loading, Error & Retry) */}
+        <section className="hub-card" aria-label="Guild Chronicle Oracle">
           <div className="hub-card-header">
-            <h3 className="hub-card-title"><span>📜</span> Guild Chronicle</h3>
-            <span className="priority-chip priority-normal">Advice</span>
+            <h3 className="hub-card-title"><span>📜</span> Guild Chronicle Oracle</h3>
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <button
+                type="button"
+                className="btn-oracle-refresh"
+                onClick={() => loadWisdom()}
+                disabled={wisdomStatus === 'loading'}
+                title="Fetch new sage wisdom"
+              >
+                {wisdomStatus === 'loading' ? '⏳ Syncing...' : '🔄 New Wisdom'}
+              </button>
+              <Link to="/hub/oracle" className="realm-card-tag">Expand ➔</Link>
+            </div>
           </div>
 
-          <p style={{ color: '#cbd5e1', fontStyle: 'italic', lineHeight: 1.6, marginBottom: '14px' }}>
-            "Every master was once a beginner. Complete small daily quests to slay the grand dragon of procrastination."
-          </p>
-          <div style={{ fontSize: '0.82rem', color: 'var(--color-cyan)', fontWeight: 600 }}>
-            Tip: Visit the Study Sanctuary to use the Pomodoro Focus Timer for uninterrupted concentration!
-          </div>
-        </div>
+          {wisdomStatus === 'loading' && (
+            <div className="api-state-box api-loading-state" role="status">
+              <div className="arcane-spinner-sm" aria-hidden="true"></div>
+              <span>Consulting the Arcane Oracle...</span>
+            </div>
+          )}
+
+          {wisdomStatus === 'error' && (
+            <div className="api-state-box api-error-state" role="alert">
+              <p>⚠️ {wisdomError}</p>
+              <button type="button" className="btn-retry-api" onClick={() => loadWisdom()}>
+                🔄 Retry Connection
+              </button>
+            </div>
+          )}
+
+          {wisdomStatus === 'success' && wisdom && (
+            <div className="oracle-quote-box">
+              <p style={{ color: '#cbd5e1', fontStyle: 'italic', lineHeight: 1.6, marginBottom: '10px' }}>
+                &ldquo;{wisdom.quote}&rdquo;
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem' }}>
+                <span style={{ color: 'var(--color-gold)', fontWeight: 600 }}>— {wisdom.author}</span>
+                <span style={{ color: 'var(--color-cyan)', fontWeight: 600 }}>Live REST API</span>
+              </div>
+            </div>
+          )}
+        </section>
       </div>
 
       {/* Quick Access Grid */}
@@ -156,7 +228,7 @@ export const Hub = () => {
             <div className="realm-card-icon">📚</div>
             <div className="realm-card-content">
               <h3>Study Sanctuary</h3>
-              <p>Deep-focus revision chamber with Pomodoro timer intervals.</p>
+              <p>Deep-focus revision chamber with Pomodoro timer & Arcane Library API.</p>
               <span className="realm-card-tag">Enter Sanctuary ➔</span>
             </div>
           </Link>
@@ -171,6 +243,50 @@ export const Hub = () => {
           </Link>
         </div>
       </section>
+
+      {/* Nested Route /hub/oracle Modal */}
+      <Modal
+        isOpen={isOracleModalOpen}
+        onClose={() => navigate('/hub')}
+        title="Guild Chronicle & Hero Analytics"
+        icon="🔮"
+        footer={
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn-save-inline" onClick={() => loadWisdom()}>
+              🔄 Summon Another Quote
+            </button>
+            <button type="button" className="btn-cancel-inline" onClick={() => navigate('/hub')}>
+              Close
+            </button>
+          </div>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+            Active Nested Route: <code>/hub/oracle</code> • Real-time REST API Wisdom & Citadel Summary
+          </p>
+          {wisdom && (
+            <blockquote style={{ padding: '16px', background: 'rgba(15, 23, 42, 0.75)', borderRadius: '10px', borderLeft: '3px solid var(--color-cyan)', fontStyle: 'italic', color: '#f8fafc' }}>
+              &ldquo;{wisdom.quote}&rdquo;
+              <footer style={{ marginTop: '8px', color: 'var(--color-gold)', fontStyle: 'normal', fontWeight: 600 }}>
+                — {wisdom.author}
+              </footer>
+            </blockquote>
+          )}
+          <div className="player-stats-content">
+            <div className="player-stat-row">
+              <span className="stat-label">Completion Rate</span>
+              <span className="stat-value" style={{ color: 'var(--color-green)' }}>{questStats.percent}%</span>
+            </div>
+            <div className="player-stat-row">
+              <span className="stat-label">Overdue Bounties</span>
+              <span className="stat-value" style={{ color: questStats.overdue > 0 ? 'var(--color-red)' : 'var(--color-cyan)' }}>
+                {questStats.overdue}
+              </span>
+            </div>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

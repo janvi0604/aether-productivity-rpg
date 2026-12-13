@@ -2787,3 +2787,310 @@ select.form-control option {
     color: var(--text-secondary);
     font-size: 0.9rem;
 }
+
+
+/* ==========================================================================
+   MODAL, TABS, PAGINATION, LOADER & REST API STATES (FEE-II ENHANCEMENTS)
+   ========================================================================== */
+.btn-inspect-quest:hover {
+    border-color: var(--color-gold);
+    background: rgba(245, 158, 11, 0.2);
+}
+
+/* Reusable Tabs */
+.aether-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: rgba(12, 18, 34, 0.78);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    margin-bottom: 22px;
+}
+
+.aether-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.aether-tab-btn:hover {
+    color: var(--text-primary);
+    background: rgba(56, 189, 248, 0.1);
+}
+
+.aether-tab-btn.active {
+    color: #070b14;
+    background: linear-gradient(135deg, var(--color-cyan), #0ea5e9);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+}
+
+.aether-tab-btn.active .tab-count {
+    background: rgba(7, 11, 20, 0.22);
+    color: #070b14;
+}
+
+/* Reusable Modal Dialog */
+.aether-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 11, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1200;
+}
+
+.aether-modal-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-glow);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft), 0 0 36px rgba(56, 189, 248, 0.28);
+    overflow: hidden;
+    animation: modalAppear 0.22s ease-out;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.aether-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(8, 14, 28, 0.65);
+}
+
+.aether-modal-title {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.aether-modal-close {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.aether-modal-close:hover {
+    color: #ffffff;
+    border-color: var(--color-cyan);
+    background: rgba(56, 189, 248, 0.15);
+}
+
+.aether-modal-body {
+    padding: 22px;
+}
+
+.aether-modal-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border-subtle);
+    background: rgba(8, 14, 28, 0.45);
+}
+
+/* Pagination */
+.aether-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.pagination-meta {
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.pagination-btn {
+    background: rgba(15, 23, 42, 0.85);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+    color: #ffffff;
+    border-color: var(--color-cyan);
+    background: rgba(56, 189, 248, 0.16);
+}
+
+.pagination-btn.active {
+    background: var(--color-cyan);
+    color: #070b14;
+    border-color: var(--color-cyan);
+}
+
+.pagination-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pagination-ellipsis {
+    color: var(--text-muted);
+    padding: 0 4px;
+}
+
+/* Suspense Page Loader & REST API State Boxes */
+.page-loader-box {
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--color-cyan);
+}
+
+.arcane-spinner {
+    width: 44px;
+    height: 44px;
+    border: 3px solid rgba(56, 189, 248, 0.2);
+    border-top-color: var(--color-cyan);
+    border-radius: 50%;
+    animation: arcaneSpin 0.8s linear infinite;
+}
+
+.arcane-spinner-sm {
+    width: 22px;
+    height: 22px;
+    border: 2.5px solid rgba(56, 189, 248, 0.2);
+    border-top-color: var(--color-cyan);
+    border-radius: 50%;
+    animation: arcaneSpin 0.8s linear infinite;
+}
+
+@keyframes arcaneSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.page-loader-text {
+    font-family: var(--font-heading);
+    letter-spacing: 1px;
+    font-size: 0.95rem;
+}
+
+.api-state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+
+.api-loading-state {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px dashed rgba(56, 189, 248, 0.35);
+    color: var(--color-cyan);
+    font-size: 0.9rem;
+}
+
+.api-error-state {
+    background: rgba(45, 16, 24, 0.55);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+    font-size: 0.9rem;
+}
+
+.btn-oracle-refresh,
+.btn-retry-api {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid var(--border-glow);
+    color: var(--color-cyan);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-oracle-refresh:hover:not(:disabled),
+.btn-retry-api:hover {
+    background: rgba(56, 189, 248, 0.28);
+    color: #ffffff;
+}
+
+.btn-oracle-refresh:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-retry-api {
+    border-color: rgba(239, 68, 68, 0.6);
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.18);
+}
+
+.btn-retry-api:hover {
+    background: rgba(239, 68, 68, 0.32);
+    color: #ffffff;
+}
+
+@media (max-width: 640px) {
+    .aether-pagination {
+        justify-content: center;
+    }
+    .aether-tabs {
+        width: 100%;
+    }
+    .aether-tab-btn {
+        flex: 1;
+        justify-content: center;
+    }
+}

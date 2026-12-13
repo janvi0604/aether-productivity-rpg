@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import {
   addActivity,
@@ -9,6 +9,7 @@ import {
 } from '../store/plannerSlice';
 import { selectAllQuests } from '../store/questsSlice';
 import { triggerToast } from '../components/Toast';
+import Modal from '../components/Modal';
 
 export const DailyPlanner = () => {
   const dispatch = useDispatch();
@@ -20,29 +21,59 @@ export const DailyPlanner = () => {
   const [actStart, setActStart] = useState('09:00');
   const [actEnd, setActEnd] = useState('10:30');
   const [actCategory, setActCategory] = useState('Study');
+  const [formError, setFormError] = useState('');
+
+  // Smart Plan Confirmation Modal State
+  const [showSmartConfirm, setShowSmartConfirm] = useState(false);
+
+  const plannerStats = useMemo(() => {
+    const total = activities.length;
+    const completed = activities.filter((a) => a.completed).length;
+    return { total, completed };
+  }, [activities]);
 
   const handleAddActivity = (e) => {
     e.preventDefault();
-    if (!actName.trim()) return;
+    const trimmed = actName.trim();
+    if (!trimmed) {
+      setFormError('Activity name is required.');
+      return;
+    }
+    if (actEnd <= actStart) {
+      setFormError('End time must be later than start time.');
+      return;
+    }
 
-    dispatch(addActivity({
-      name: actName,
-      startTime: actStart,
-      endTime: actEnd,
-      category: actCategory
-    }));
+    setFormError('');
+    dispatch(
+      addActivity({
+        name: trimmed,
+        startTime: actStart,
+        endTime: actEnd,
+        category: actCategory
+      })
+    );
 
-    triggerToast('Activity Scheduled', `"${actName}" added to your daily timeline.`, '📅');
+    triggerToast('Activity Scheduled', `"${trimmed}" added to your daily timeline.`, '📅');
     setActName('');
   };
 
-  const handleSmartPlan = () => {
-    const activeQuests = allQuests.filter(q => !q.completed);
+  const executeSmartPlan = useCallback(() => {
+    const activeQuests = allQuests.filter((q) => !q.completed);
     dispatch(generateSmartPlan(activeQuests));
+    setShowSmartConfirm(false);
     triggerToast('✨ Smart Plan Generated', 'Weaved active quests into an optimized chronological timeline!', '🎯');
+  }, [allQuests, dispatch]);
+
+  const handleSmartPlanClick = () => {
+    if (activities.length > 0) {
+      setShowSmartConfirm(true);
+    } else {
+      executeSmartPlan();
+    }
   };
 
-  const getCategoryMeta = (category) => {
+  const getCategoryMeta = useCallback((category) => {
     switch (category) {
       case 'Study':
         return { icon: '📚', color: 'var(--color-cyan)' };
@@ -57,32 +88,37 @@ export const DailyPlanner = () => {
       default:
         return { icon: '🌿', color: 'var(--color-green)' };
     }
-  };
+  }, []);
 
   return (
     <div>
       {/* Page Header */}
       <div className="page-header">
-        <span className="page-badge">🗺️ CHRONICLER'S GUILD</span>
-        <h2 className="page-title">TODAY'S ADVENTURE</h2>
-        <p className="page-description">Organize your daily timeline. Use manual entries or let the rule-based Smart Planner organize your quests into an optimized schedule.</p>
+        <span className="page-badge">🗺️ CHRONICLER&apos;S GUILD</span>
+        <h2 className="page-title">TODAY&apos;S ADVENTURE</h2>
+        <p className="page-description">
+          Organize your daily timeline. Use manual entries or let the rule-based Smart Planner organize your quests into an optimized schedule.
+        </p>
       </div>
 
       {/* Add Activity Form */}
       <section className="form-panel">
         <h3 className="form-title"><span>✍️</span> Log New Daily Activity</h3>
 
-        <form onSubmit={handleAddActivity}>
+        <form onSubmit={handleAddActivity} noValidate>
           <div className="form-grid">
             <div className="form-group">
               <label className="form-label" htmlFor="act-name">Activity Name</label>
               <input
                 type="text"
                 id="act-name"
-                className="form-control"
+                className={`form-control ${formError && !actName.trim() ? 'input-error' : ''}`}
                 placeholder="e.g. Java Assignment, Review Notes..."
                 value={actName}
-                onChange={(e) => setActName(e.target.value)}
+                onChange={(e) => {
+                  setActName(e.target.value);
+                  if (formError) setFormError('');
+                }}
                 required
               />
             </div>
@@ -94,7 +130,10 @@ export const DailyPlanner = () => {
                 id="act-start"
                 className="form-control"
                 value={actStart}
-                onChange={(e) => setActStart(e.target.value)}
+                onChange={(e) => {
+                  setActStart(e.target.value);
+                  if (formError) setFormError('');
+                }}
                 required
               />
             </div>
@@ -104,9 +143,12 @@ export const DailyPlanner = () => {
               <input
                 type="time"
                 id="act-end"
-                className="form-control"
+                className={`form-control ${formError && actEnd <= actStart ? 'input-error' : ''}`}
                 value={actEnd}
-                onChange={(e) => setActEnd(e.target.value)}
+                onChange={(e) => {
+                  setActEnd(e.target.value);
+                  if (formError) setFormError('');
+                }}
                 required
               />
             </div>
@@ -129,6 +171,8 @@ export const DailyPlanner = () => {
             </div>
           </div>
 
+          {formError && <p className="field-error-msg" style={{ marginBottom: '12px' }}>{formError}</p>}
+
           <button type="submit" className="btn-primary">
             <span>➕</span> ADD TO TIMELINE
           </button>
@@ -139,10 +183,12 @@ export const DailyPlanner = () => {
       <div className="planner-top-actions">
         <div>
           <h3 className="section-title" style={{ fontSize: '1.4rem' }}>CHRONOLOGICAL TIMELINE</h3>
-          <p className="section-subtitle">Activities automatically sort from earliest to latest.</p>
+          <p className="section-subtitle">
+            {plannerStats.completed} / {plannerStats.total} scheduled blocks completed • Auto-sorted chronologically.
+          </p>
         </div>
 
-        <button className="btn-smart-plan" onClick={handleSmartPlan}>
+        <button type="button" className="btn-smart-plan" onClick={handleSmartPlanClick}>
           <span>✨</span> GENERATE SMART PLAN
         </button>
       </div>
@@ -215,6 +261,28 @@ export const DailyPlanner = () => {
           <li><strong>Rule 4 — Chronological Sorting:</strong> All daily events are automatically sorted by start time from morning to evening.</li>
         </ul>
       </div>
+
+      {/* Confirmation Modal for Smart Plan Overwrite */}
+      <Modal
+        isOpen={showSmartConfirm}
+        onClose={() => setShowSmartConfirm(false)}
+        title="Replace Current Timeline with Smart Plan?"
+        icon="✨"
+        footer={
+          <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+            <button type="button" className="btn-cancel-inline" onClick={() => setShowSmartConfirm(false)}>
+              Keep Current
+            </button>
+            <button type="button" className="btn-save-inline" onClick={executeSmartPlan}>
+              🎯 Generate Smart Plan
+            </button>
+          </div>
+        }
+      >
+        <p style={{ color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          Generating a Smart Plan will weave your active Quest Hall bounties into a fresh 7-block daily itinerary, replacing your current <strong>{activities.length}</strong> timeline items.
+        </p>
+      </Modal>
     </div>
   );
 };
